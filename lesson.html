@@ -50,7 +50,7 @@ button:active:not(:disabled),.btn:active{transform:translateY(3px);box-shadow:0 
 .confetti{position:fixed;top:-2rem;width:.7rem;height:1.1rem;pointer-events:none;animation:fall 3s linear forwards}
 </style></head><body>
 <header><div class="wrap"><div class="top"><strong><a href="/" style="color:inherit;display:flex;align-items:center;gap:.6rem"><img src="logo.png" alt="" style="width:4rem;height:auto">Providence Christian Academy</a></strong><span id="score"></span></div><div id="where"></div><div id="saved" role="status"></div><div class="bar"><i id="fill"></i></div></div></header>
-<main class="wrap"><div id="page"></div><nav><button id="back">Back</button><button id="next" class="main">Next</button></nav></main>
+<main class="wrap"><div class="row"><button id="calcb">Calculator</button><button id="vaultb">Fact vault</button></div><div class="box" id="calc" hidden><p id="screen" aria-live="polite" style="font-size:1.8rem;text-align:right;margin:0">0</p><div id="keys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem"></div></div><div class="box" id="vault" hidden></div><div id="page"></div><nav><button id="back">Back</button><button id="next" class="main">Next</button></nav></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <!-- PCA MASCOT "Quill": reuse this symbol unchanged in every lesson. Burgundy #830d4a, gold #ecb765, cream #fff4d6. -->
 <symbol id="owl" viewBox="0 0 100 110">
@@ -185,12 +185,15 @@ function render(top=true){
   draw();
  }
  if($("#match"))matching();
- if($("#again"))$("#again").onclick=()=>{S={p:0,done:{},miss:{},finished:S.finished,best:S.best};save();render()};
+ if($("#again"))$("#again").onclick=()=>{S={p:0,done:{},miss:{},finished:S.finished,best:S.best,max:S.max};save();render()};
  if(S.p==pages.length-1)for(let i=0;i<60;i++){
   const c=document.createElement("i");c.className="confetti";
   c.style.cssText=`left:${Math.random()*98}%;background:${["#830d4a","#ecb765","#1c487f"][i%3]};animation-delay:${Math.random()}s`;
   c.onanimationend=()=>c.remove();document.body.append(c);
  }
+ if(top&&window.speechSynthesis)speechSynthesis.cancel();
+ S.max=Math.max(S.max||0,S.p);
+ extras();
  status();if(top)scrollTo(0,0);
 }
 $("#next").onclick=()=>{S.p++;save();render()};
@@ -207,8 +210,59 @@ async function start(){
  if(open.data&&!open.data.length){location.href="/";return}
  if(me.error||r.error||open.error){$("#page").textContent="Your progress could not be loaded. Check the internet connection and reload the page.";return}
  if(r.data&&r.data.state.done)S=r.data.state;
+ shown=Math.max(S.max||0,S.p);
  $("#back").hidden=$("#next").hidden=false;
  render();
+}
+const FACTS=[
+["Animals","An octopus has three hearts."],
+["Cars","Karl Benz patented a gasoline-powered car in 1886."],
+["Health","A grown-up usually has 206 bones."],
+["Hunting","Hunters wear blaze orange so people can spot them. Deer do not see that color the way we do."],
+["Animals","An owl like Quill can turn its head about three quarters of the way around."],
+["Cars","In 1913, Henry Ford’s factory began building cars on a moving assembly line."],
+["Health","Your heart beats about 100,000 times in a day."],
+["Hunting","Male white-tailed deer drop their antlers and grow new ones every year."],
+["Animals","A cheetah can sprint about 60 miles per hour."],
+["Health","The longest bone in your body is your thigh bone."]];
+let shown=99;
+function vault(){
+ const n=Math.min(Math.max(S.max||0,S.p),FACTS.length);
+ $("#vaultb").textContent=`Fact vault (${n} of ${FACTS.length})`;
+ $("#vault").innerHTML=`<h3>Fact vault</h3>${n?FACTS.slice(0,n).map(f=>`<p><b>${f[0]}:</b> ${f[1]}</p>`).join(""):"<p>Finish a part to unlock your first fact.</p>"}`;
+ return n;
+}
+function speak(el){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const skip=el.querySelectorAll(".tts,.hb");skip.forEach(x=>x.style.display="none");
+ const t=[el.innerText,...[...el.querySelectorAll(".groups")].map(g=>g.getAttribute("aria-label")||"")].join(". ");
+ skip.forEach(x=>x.style.display="");
+ const u=new SpeechSynthesisUtterance(t.replace(/×/g," times ").replace(/\+/g," plus ").replace(/=/g," equals "));
+ u.rate=.85;speechSynthesis.speak(u);
+}
+function extras(){
+ const n=vault();
+ if(n>shown)$("#page").insertAdjacentHTML("afterbegin",`<div class="box"><p><b>New fact unlocked! ${FACTS[n-1][0]}:</b> ${FACTS[n-1][1]}</p></div>`);
+ shown=n;
+ document.querySelectorAll("#page .box,#page .quill").forEach(el=>{
+  const b=document.createElement("button");b.className="tts";b.textContent="Read to me";b.onclick=()=>speak(el);el.append(b);
+ });
+}
+$("#calcb").onclick=()=>$("#calc").hidden=!$("#calc").hidden;
+$("#vaultb").onclick=()=>$("#vault").hidden=!$("#vault").hidden;
+let cur="0",prev=null,op=null,fresh=true;
+const run=()=>{const a=prev,b=+cur;return op=="+"?a+b:op=="−"?a-b:op=="×"?a*b:b?a/b:0};
+for(const k of "789÷456×123−C0=+"){
+ const b=document.createElement("button");b.textContent=k;
+ b.onclick=()=>{
+  if(k>="0"&&k<="9"){cur=fresh||cur=="0"?k:(cur+k).slice(0,9);fresh=false}
+  else if(k=="C"){cur="0";prev=op=null;fresh=true}
+  else{if(op&&!fresh)cur=String(Math.round(run()*1000)/1000);
+   if(k=="="){prev=op=null}else{prev=+cur;op=k}fresh=true}
+  $("#screen").textContent=cur;
+ };
+ $("#keys").append(b);
 }
 start();
 </script></body></html>
