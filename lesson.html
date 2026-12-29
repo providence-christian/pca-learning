@@ -4,15 +4,15 @@
 <title>PCA Math 1.1: Understanding Multiplication</title>
 <meta name="claude:search" content="An interactive Math Lesson 1.1 for Providence Christian Academy students on understanding multiplication. Students work through equal groups, repeated addition, the 2 times table, practice, matching and a quiz, guided by Quill the owl. Burgundy, gold and cream design.">
 <style>
-:root{--bg:#f8f1e0;--card:#fffdf7;--ink:#33231f;--bur:#741b2f;--gold:#c99a2e;--soft:#f1e4c3;--ok:#256b3a;--no:#9a3412;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1315;--card:#2a1c1f;--ink:#f6ecd9;--bur:#efa0ae;--soft:#44332a;--ok:#8fd6a2;--no:#ffb088;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1d1315;--card:#2a1c1f;--ink:#f6ecd9;--bur:#efa0ae;--soft:#44332a;--ok:#8fd6a2;--no:#ffb088;color-scheme:dark}
+:root{--bg:#faf5f3;--card:#ffffff;--ink:#070b0f;--bur:#830d4a;--gold:#ecb765;--soft:#fbeed6;--ok:#256b3a;--no:#9a3412;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b0f;--card:#121b27;--ink:#faf5f3;--bur:#f2a7c8;--soft:#173556;--ok:#8fd6a2;--no:#ffb088;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070b0f;--card:#121b27;--ink:#faf5f3;--bur:#f2a7c8;--soft:#173556;--ok:#8fd6a2;--no:#ffb088;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.6 "Segoe UI",system-ui,sans-serif}
-header{background:#741b2f;color:#fffdf7;border-bottom:5px solid #c99a2e;padding:.8rem 1rem}
+header{background:#830d4a;color:#ffffff;border-bottom:5px solid #ecb765;box-shadow:0 6px 0 #1c487f;padding:.8rem 1rem}
 .wrap{max-width:46rem;margin:auto}
 .top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.bar{height:.5rem;background:#4d101e;border-radius:9px;margin-top:.5rem}.bar i{display:block;height:100%;background:#e0b445;border-radius:9px}
+.bar{height:.5rem;background:#5a0833;border-radius:9px;margin-top:.5rem}.bar i{display:block;height:100%;background:#ecb765;border-radius:9px}
 main{padding:1.2rem 1rem 3rem}
 h1,h2,h3{font-family:Georgia,serif;color:var(--bur);line-height:1.25;margin:.4rem 0 .8rem}
 .quill{display:flex;gap:.8rem;align-items:flex-start;margin:1rem 0}
@@ -21,7 +21,7 @@ h1,h2,h3{font-family:Georgia,serif;color:var(--bur);line-height:1.25;margin:.4re
 .box{background:var(--card);border:1px solid var(--soft);border-top:4px solid var(--gold);border-radius:.6rem;padding:1rem;margin:1rem 0}
 button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--gold);border-radius:.5rem;padding:.55rem .9rem;min-height:2.8rem}
 button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
-button.main{background:#741b2f;color:#fffdf7;border-color:#741b2f}
+button.main{background:#830d4a;color:#ffffff;border-color:#830d4a}
 button.on{background:var(--soft);outline:3px solid var(--bur)}
 :focus-visible{outline:3px solid var(--bur);outline-offset:2px}
 .opts,.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
@@ -32,9 +32,9 @@ input[type=number]{width:7rem}
 .g{border:2px dashed var(--gold);border-radius:1rem;padding:.6rem;display:flex;flex-wrap:wrap;gap:.35rem;max-width:8.5rem;min-width:3rem;min-height:3rem;justify-content:center;align-content:center}
 .apple,.book,.toy,.kid{width:1.5rem;height:1.5rem;display:inline-block;position:relative}
 .apple{background:#b32b32;border-radius:45% 45% 50% 50%}.apple:after{content:"";position:absolute;top:-.3rem;left:.7rem;width:.55rem;height:.35rem;background:#3f7d3a;border-radius:50% 0}
-.book{width:1.1rem;background:#2f5c8a;border-left:.25rem solid #e0b445;border-radius:2px}
-.toy{background:#e0b445;border:3px solid #9b6d12;border-radius:3px}
-.kid{background:radial-gradient(circle at 50% 28%,#5d7f8c 27%,transparent 29%),radial-gradient(ellipse at 50% 100%,#5d7f8c 55%,transparent 57%)}
+.book{width:1.1rem;background:#1c487f;border-left:.25rem solid #ecb765;border-radius:2px}
+.toy{background:#ecb765;border:3px solid #9b6d12;border-radius:3px}
+.kid{background:radial-gradient(circle at 50% 28%,#1c487f 27%,transparent 29%),radial-gradient(ellipse at 50% 100%,#1c487f 55%,transparent 57%)}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--soft);padding:.3rem;text-align:left}
 nav{display:flex;justify-content:space-between;margin-top:1.5rem;gap:1rem}
@@ -42,15 +42,15 @@ nav{display:flex;justify-content:space-between;margin-top:1.5rem;gap:1rem}
 <header><div class="wrap"><div class="top"><strong><a href="/" style="color:inherit">Providence Christian Academy</a></strong><span id="score"></span></div><div id="where"></div><div id="saved" role="status"></div><div class="bar"><i id="fill"></i></div></div></header>
 <main class="wrap"><div id="page"></div><nav><button id="back">Back</button><button id="next" class="main">Next</button></nav></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<!-- PCA MASCOT "Quill": reuse this symbol unchanged in every lesson. Burgundy #741b2f, gold #e0b445, cream #fff4d6. -->
+<!-- PCA MASCOT "Quill": reuse this symbol unchanged in every lesson. Burgundy #830d4a, gold #ecb765, cream #fff4d6. -->
 <symbol id="owl" viewBox="0 0 100 110">
-<path d="M18 34 14 6 38 20Q50 16 62 20L86 6 82 34Q92 52 88 74Q80 104 50 104T12 74Q8 52 18 34Z" fill="#741b2f"/>
+<path d="M18 34 14 6 38 20Q50 16 62 20L86 6 82 34Q92 52 88 74Q80 104 50 104T12 74Q8 52 18 34Z" fill="#830d4a"/>
 <ellipse cx="50" cy="76" rx="25" ry="25" fill="#fff4d6"/>
-<g fill="#fff4d6" stroke="#e0b445" stroke-width="4"><circle cx="33" cy="42" r="15"/><circle cx="67" cy="42" r="15"/><path d="M48 40h4"/></g>
-<g fill="#33231f"><circle cx="34" cy="43" r="5"/><circle cx="66" cy="43" r="5"/></g>
-<path d="M43 54h14L50 66Z" fill="#e0b445"/>
-<path d="M19 62 72 100 60 104 14 72Z" fill="#e0b445"/>
-<path d="M35 104v5m-6 0h12m18-5v5m-6 0h12" stroke="#c99a2e" stroke-width="3"/>
+<g fill="#fff4d6" stroke="#ecb765" stroke-width="4"><circle cx="33" cy="42" r="15"/><circle cx="67" cy="42" r="15"/><path d="M48 40h4"/></g>
+<g fill="#070b0f"><circle cx="34" cy="43" r="5"/><circle cx="66" cy="43" r="5"/></g>
+<path d="M43 54h14L50 66Z" fill="#ecb765"/>
+<path d="M19 62 72 100 60 104 14 72Z" fill="#ecb765"/>
+<path d="M35 104v5m-6 0h12m18-5v5m-6 0h12" stroke="#ecb765" stroke-width="3"/>
 </symbol></svg>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -187,7 +187,9 @@ async function start(){
  const me=await db.from("profiles").select("status").eq("id",uid).single();
  if(me.data&&me.data.status!="approved"){location.href="/";return}
  const r=await db.from("progress").select("state").eq("user_id",uid).eq("lesson_id","math-1-1").maybeSingle();
- if(me.error||r.error){$("#page").textContent="Your progress could not be loaded. Check the internet connection and reload the page.";return}
+ const open=await db.from("lessons").select("id").eq("id","math-1-1");
+ if(open.data&&!open.data.length){location.href="/";return}
+ if(me.error||r.error||open.error){$("#page").textContent="Your progress could not be loaded. Check the internet connection and reload the page.";return}
  if(r.data&&r.data.state.done)S=r.data.state;
  $("#back").hidden=$("#next").hidden=false;
  render();
