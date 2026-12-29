@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Providence Christian Academy</title>
+<style>
+body{margin:0;background:#f8f1e0;color:#33231f;font:1.1rem/1.6 system-ui,sans-serif;color-scheme:light}
+header{background:#741b2f;color:#fffdf7;border-bottom:5px solid #c99a2e;padding:1rem;font:1.4rem Georgia,serif;text-align:center}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1,h2{font-family:Georgia,serif;color:#741b2f;line-height:1.25}
+.box{background:#fffdf7;border-top:4px solid #c99a2e;border-radius:.6rem;padding:1rem;margin:1rem 0}
+label{display:block;margin:.7rem 0}
+input{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:2px solid #c99a2e;border-radius:.5rem}
+button,.btn{font:inherit;display:inline-block;background:#741b2f;color:#fffdf7;border:2px solid #741b2f;border-radius:.5rem;padding:.5rem 1rem;margin:.3rem .5rem .3rem 0;cursor:pointer;text-decoration:none}
+button.alt{background:#fffdf7;color:#741b2f}
+</style></head><body>
+<header>Providence Christian Academy</header>
+<main id="app">Loading…</main>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co", "sb_publishable_gtV8MUuwhRPMt_K0QxZRPw_cCjI-yc6");
+const h = React.createElement, { useState, useEffect } = React;
+const email = u => u.trim().toLowerCase() + "@students.pca.local";
+const box = (...c) => h("div", { className: "box" }, ...c);
+
+function SignIn() {
+  const [isNew, setNew] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  async function submit(e) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    if (!/^[a-z0-9_]{3,20}$/i.test(f.username.trim())) return setMsg("Usernames are 3 to 20 letters, numbers or underscores.");
+    setBusy(true); setMsg("");
+    const login = { email: email(f.username), password: f.password };
+    const { error } = isNew
+      ? await db.auth.signUp({ ...login, options: { data: { first_name: f.first_name, last_initial: f.last_initial } } })
+      : await db.auth.signInWithPassword(login);
+    setBusy(false);
+    if (error) setMsg(error.message);
+  }
+  const field = (label, name, props) => h("label", null, label, h("input", { name, required: true, ...props }));
+  return box(
+    h("h1", null, isNew ? "Create an account" : "Sign in"),
+    h("form", { onSubmit: submit },
+      isNew && field("First name", "first_name", { maxLength: 40 }),
+      isNew && field("Last initial", "last_initial", { maxLength: 1 }),
+      field("Username", "username", { autoCapitalize: "none", autoComplete: "username" }),
+      field("Password (at least 8 characters)", "password", { type: "password", minLength: 8, autoComplete: isNew ? "new-password" : "current-password" }),
+      h("button", { disabled: busy }, isNew ? "Create account" : "Sign in"),
+      h("button", { type: "button", className: "alt", onClick: () => { setNew(!isNew); setMsg(""); } }, isNew ? "I have an account" : "Create an account")),
+    h("p", { role: "alert" }, msg));
+}
+
+function Admin() {
+  const [list, setList] = useState(null), [msg, setMsg] = useState("");
+  async function load() {
+    const { data, error } = await db.from("profiles").select("*").eq("role", "student").order("created_at");
+    if (error) setMsg(error.message); else setList(data);
+  }
+  useEffect(() => { load(); }, []);
+  async function set(id, status) {
+    const { error } = await db.from("profiles").update({ status }).eq("id", id).select().single();
+    setMsg(error ? error.message : "Saved.");
+    load();
+  }
+  return h("div", null, h("h1", null, "Administrator dashboard"), h("p", { role: "status" }, msg),
+    h("button", { className: "alt", onClick: load }, "Refresh list"),
+    list && !list.length && box("No student registrations yet."),
+    (list || []).map(s => h("div", { className: "box", key: s.id },
+      h("h2", null, `${s.first_name} ${s.last_initial}.`),
+      h("p", null, `Username: ${s.username}. Status: ${s.status}.`),
+      s.status !== "approved" && h("button", { onClick: () => set(s.id, "approved") }, "Approve"),
+      s.status !== "blocked" && h("button", { className: "alt", onClick: () => set(s.id, "blocked") }, "Block"))));
+}
+
+function Student({ me }) {
+  const [lessons, setLessons] = useState(null), [msg, setMsg] = useState("");
+  useEffect(() => {
+    db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
+  }, []);
+  return h("div", null, h("h1", null, `Welcome, ${me.first_name}`), msg && h("p", null, msg),
+    (lessons || []).map(l => box(h("h2", { key: l.id }, l.title),
+      l.id === "math-1-1" && h("a", { className: "btn", href: "lesson.html" }, "Open lesson"))));
+}
+
+function App() {
+  const [user, setUser] = useState(undefined), [me, setMe] = useState(null), [msg, setMsg] = useState("");
+  async function load(id) {
+    const { data, error } = await db.from("profiles").select("*").eq("id", id).single();
+    setMe(data); setMsg(error ? error.message : "");
+  }
+  useEffect(() => {
+    const { data } = db.auth.onAuthStateChange((_, s) => setUser(s ? s.user.id : null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => { setMe(null); if (user) load(user); }, [user]);
+  if (user === undefined) return "Loading…";
+  if (!user) return h(SignIn);
+  return h("div", null,
+    h("button", { className: "alt", onClick: () => db.auth.signOut() }, "Sign out"),
+    msg && box(msg),
+    me && (me.status !== "approved"
+      ? box(h("h2", null, me.status === "blocked" ? "This account is blocked" : "Waiting for approval"),
+          h("p", null, "Please ask your administrator."),
+          h("button", { onClick: () => load(user) }, "Check again"))
+      : me.role === "admin" ? h(Admin) : h(Student, { me })));
+}
+ReactDOM.createRoot(document.getElementById("app")).render(h(App));
+</script></body></html>

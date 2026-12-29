@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCA Math 1.1: Understanding Multiplication</title>
+<meta name="claude:search" content="An interactive Math Lesson 1.1 for Providence Christian Academy students on understanding multiplication. Students work through equal groups, repeated addition, the 2 times table, practice, matching and a quiz, guided by Quill the owl. Burgundy, gold and cream design.">
+<style>
+:root{--bg:#f8f1e0;--card:#fffdf7;--ink:#33231f;--bur:#741b2f;--gold:#c99a2e;--soft:#f1e4c3;--ok:#256b3a;--no:#9a3412;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1315;--card:#2a1c1f;--ink:#f6ecd9;--bur:#efa0ae;--soft:#44332a;--ok:#8fd6a2;--no:#ffb088;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1315;--card:#2a1c1f;--ink:#f6ecd9;--bur:#efa0ae;--soft:#44332a;--ok:#8fd6a2;--no:#ffb088;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.6 "Segoe UI",system-ui,sans-serif}
+header{background:#741b2f;color:#fffdf7;border-bottom:5px solid #c99a2e;padding:.8rem 1rem}
+.wrap{max-width:46rem;margin:auto}
+.top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.bar{height:.5rem;background:#4d101e;border-radius:9px;margin-top:.5rem}.bar i{display:block;height:100%;background:#e0b445;border-radius:9px}
+main{padding:1.2rem 1rem 3rem}
+h1,h2,h3{font-family:Georgia,serif;color:var(--bur);line-height:1.25;margin:.4rem 0 .8rem}
+.quill{display:flex;gap:.8rem;align-items:flex-start;margin:1rem 0}
+.quill svg{width:5.2rem;flex:none}
+.say{background:var(--soft);border-radius:0 1rem 1rem 1rem;padding:.7rem 1rem;margin:0}
+.box{background:var(--card);border:1px solid var(--soft);border-top:4px solid var(--gold);border-radius:.6rem;padding:1rem;margin:1rem 0}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--gold);border-radius:.5rem;padding:.55rem .9rem;min-height:2.8rem}
+button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button.main{background:#741b2f;color:#fffdf7;border-color:#741b2f}
+button.on{background:var(--soft);outline:3px solid var(--bur)}
+:focus-visible{outline:3px solid var(--bur);outline-offset:2px}
+.opts,.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+.opts button{flex:1 1 12rem;text-align:left}
+input[type=number]{width:7rem}
+.fb{margin:.5rem 0 0;font-weight:600}.ok{color:var(--ok)}.no{color:var(--no)}
+.groups{display:flex;flex-wrap:wrap;gap:.7rem;margin:.7rem 0}
+.g{border:2px dashed var(--gold);border-radius:1rem;padding:.6rem;display:flex;flex-wrap:wrap;gap:.35rem;max-width:8.5rem;min-width:3rem;min-height:3rem;justify-content:center;align-content:center}
+.apple,.book,.toy,.kid{width:1.5rem;height:1.5rem;display:inline-block;position:relative}
+.apple{background:#b32b32;border-radius:45% 45% 50% 50%}.apple:after{content:"";position:absolute;top:-.3rem;left:.7rem;width:.55rem;height:.35rem;background:#3f7d3a;border-radius:50% 0}
+.book{width:1.1rem;background:#2f5c8a;border-left:.25rem solid #e0b445;border-radius:2px}
+.toy{background:#e0b445;border:3px solid #9b6d12;border-radius:3px}
+.kid{background:radial-gradient(circle at 50% 28%,#5d7f8c 27%,transparent 29%),radial-gradient(ellipse at 50% 100%,#5d7f8c 55%,transparent 57%)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--soft);padding:.3rem;text-align:left}
+nav{display:flex;justify-content:space-between;margin-top:1.5rem;gap:1rem}
+</style></head><body>
+<header><div class="wrap"><div class="top"><strong><a href="/" style="color:inherit">Providence Christian Academy</a></strong><span id="score"></span></div><div id="where"></div><div class="bar"><i id="fill"></i></div></div></header>
+<main class="wrap"><div id="page"></div><nav><button id="back">Back</button><button id="next" class="main">Next</button></nav></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<!-- PCA MASCOT "Quill": reuse this symbol unchanged in every lesson. Burgundy #741b2f, gold #e0b445, cream #fff4d6. -->
+<symbol id="owl" viewBox="0 0 100 110">
+<path d="M18 34 14 6 38 20Q50 16 62 20L86 6 82 34Q92 52 88 74Q80 104 50 104T12 74Q8 52 18 34Z" fill="#741b2f"/>
+<ellipse cx="50" cy="76" rx="25" ry="25" fill="#fff4d6"/>
+<g fill="#fff4d6" stroke="#e0b445" stroke-width="4"><circle cx="33" cy="42" r="15"/><circle cx="67" cy="42" r="15"/><path d="M48 40h4"/></g>
+<g fill="#33231f"><circle cx="34" cy="43" r="5"/><circle cx="66" cy="43" r="5"/></g>
+<path d="M43 54h14L50 66Z" fill="#e0b445"/>
+<path d="M19 62 72 100 60 104 14 72Z" fill="#e0b445"/>
+<path d="M35 104v5m-6 0h12m18-5v5m-6 0h12" stroke="#c99a2e" stroke-width="3"/>
+</symbol></svg>
+<script>
+const $=s=>document.querySelector(s);
+const quill=t=>`<div class="quill"><svg viewBox="0 0 100 110" role="img" aria-label="Quill the owl"><use href="#owl"/></svg><p class="say">${t}</p></div>`;
+const pics=(n,e,k="apple")=>`<div class="groups" role="img" aria-label="${n} groups with ${e} in each">${Array(n).fill(`<div class="g">${`<span class="${k}"></span>`.repeat(e)}</div>`).join("")}</div>`;
+const Q={};
+// choice: options are [text, explanation, isCorrect]
+const C=(id,q,o,h,pic="")=>(Q[id]={q,o,h,pic},id);
+// typed: a groups of b
+const N=(id,q,a,b,h,pic="")=>(Q[id]={q,a,b,h,pic},id);
+
+C("eq","Which picture words describe <b>equal</b> groups?",[["3 plates with 4, 4 and 4 cookies","Yes. Every plate has the same number, 4.",1],["3 plates with 4, 2 and 5 cookies","These groups hold different amounts, so they are not equal."],["2 plates with 6 and 3 cookies","6 and 3 are different, so these groups are not equal."]],"Compare the number on each plate.");
+C("cnt","How many groups are there, and how many are in each?",[["2 groups with 4 in each","That swaps the two numbers. Count the dashed circles first."],["4 groups with 2 in each","Yes. There are 4 circles, and each holds 2 toys.",1],["8 groups with 1 in each","8 is the total number of toys. Count the dashed circles."]],"Each dashed circle is one group.",pics(4,2,"toy"));
+C("add","Which addition sentence matches 3 groups of 5?",[["3 + 5","This adds the number of groups to the size of one group."],["5 + 5 + 5","Yes. We add 5 once for each of the 3 groups.",1],["3 + 3 + 3","This shows only 3 groups of 3."]],"Write the size of a group once for every group.",pics(3,5,"book"));
+C("read","How do we read 4 × 3?",[["4 groups of 3","Yes. The first number counts groups, and the second tells how many are in each.",1],["4 plus 3","The × sign does not mean add the two numbers. It means equal groups."],["3 take away from 4","That is subtraction. × is about equal groups."]],"Read × as “groups of.”");
+C("two","What does 2 × 6 mean?",[["2 + 6","That joins one 2 and one 6. We need two groups of 6."],["6 + 6","Yes. Two groups of 6 is 6 + 6.",1],["6 + 6 + 6","That is three groups of 6."]],"The first number tells how many groups.");
+
+N("g1","<b>Step 1.</b> A shelf picture shows 3 stacks of books with 4 in each. How many <b>groups</b> are there? Type the number.",1,3,"Count the dashed circles, not the books.",pics(3,4,"book"));
+C("g2","<b>Step 2.</b> Which addition sentence fits the stacks?",[["4 + 4 + 4","Yes. There is one 4 for each stack.",1],["3 + 4","That adds the group count to the group size."],["4 + 4","That counts only two of the three stacks."]],"Each stack holds 4.");
+N("g3","<b>Step 3.</b> So what is 3 × 4?",3,4,"Start at 4, then count on 4 more, twice.");
+
+N("i1","There are 2 baskets with 3 apples in each. 2 × 3 = ?",2,3,"Count all the apples in both groups.",pics(2,3));
+N("i2","4 tables each seat 4 students. 4 × 4 = ?",4,4,"Add 4 once for each table.",pics(4,4,"kid"));
+N("i3","5 boxes each hold 2 toys. 5 × 2 = ?",5,2,"Skip count by 2s, once for each box.",pics(5,2,"toy"));
+N("i4","2 shelves each hold 7 books. 2 × 7 = ?",2,7,"Double the number on one shelf.",pics(2,7,"book"));
+
+C("k1","What does multiplication help us find?",[["The total in equal groups","Yes. It is a short way to add equal groups.",1],["What is left after taking away","That describes subtraction."],["The total of any uneven groups in one step","Multiplication needs groups that are equal."]],"Think about what every group had in common.");
+C("k2","Which matches 5 + 5 + 5 + 5?",[["5 × 5","That means five 5s. Count the 5s again."],["4 × 5","Yes. There are four groups of 5.",1],["4 + 5","That is only one 4 and one 5."]],"How many times does 5 appear?");
+N("k3","3 bags hold 3 apples each. 3 × 3 = ?",3,3,"Use repeated addition.",pics(3,3));
+N("k4","What is 2 × 8?",2,8,"Two groups of 8. Double it.");
+C("k5","Mia has 2 rows with 5 books in each. Which sentence and total are right?",[["2 × 5 = 7","7 comes from adding 2 + 5. There are two groups of 5."],["2 × 5 = 10","Yes. 5 + 5 = 10.",1],["5 × 5 = 25","That would need five rows of 5."]],"Rows are the groups.");
+
+const pairs=[["3 groups of 2","2 + 2 + 2"],["2 groups of 4","4 + 4"],["4 groups of 5","5 + 5 + 5 + 5"],["5 groups of 3","3 + 3 + 3 + 3 + 3"]];
+const total=Object.keys(Q).length+pairs.length;
+
+const pages=[
+["Welcome",()=>`<h1>Math Lesson 1.1: Understanding Multiplication</h1>`+quill("Hello, I’m <b>Quill</b>, PCA’s learning owl. I like careful thinking, good questions and second tries. Look for my gold glasses whenever we start something new.")+`<div class="box"><p>Packs of pencils, rows of desks and bags of apples often come in groups of the same size. In this lesson you will learn a quick way to find how many there are in all.</p><p><b>Quill’s tip:</b> Take your time. A mistake shows us what to practice.</p></div>`],
+["Learning objectives",()=>`<h2>By the end, you can</h2><div class="box"><ul><li>explain what multiplication means</li><li>tell whether groups are equal</li><li>write equal groups as repeated addition</li><li>use pictures to solve multiplication</li><li>read and solve facts, including the 2 times table</li></ul></div>`+quill("We will take these one at a time. Each idea builds on the one before it.")],
+["Let’s learn: equal groups",()=>`<h2>Equal groups</h2>`+quill("Groups are <b>equal</b> when every group has the same number of things.")+`<div class="box"><h3>Equal: 3 in each group</h3>${pics(3,3)}<h3>Not equal</h3><div class="groups">${[4,1,3].map(n=>`<div class="g">${'<span class="apple"></span>'.repeat(n)}</div>`).join("")}</div><p>To describe equal groups, ask two questions: How many groups? How many in each?</p></div>`,["eq","cnt"]],
+["Let’s learn: repeated addition",()=>`<h2>Adding the same number again and again</h2>`+quill("When groups are equal, we add the same number once for each group. This is called <b>repeated addition</b>.")+`<div class="box">${pics(4,3)}<p>4 groups of 3 → 3 + 3 + 3 + 3 = 12</p><p>Count as you go: 3, 6, 9, 12.</p></div>`,["add"]],
+["Let’s learn: the × sign",()=>`<h2>What multiplication means</h2>`+quill("<b>Multiplication</b> is a short way to find the total of equal groups. The sign × can be read as “groups of.”")+`<div class="box"><p><b>4 × 3 = 12</b></p><p>4 is the number of groups. 3 is the number in each group. 12 is the total, called the <b>product</b>. We can say “four times three equals twelve.”</p></div><div class="box"><h3>Build your own groups</h3><div class="row"><label>Groups <select id="bg"></select></label><label>In each <select id="be"></select></label></div><div id="built" aria-live="polite"></div></div>`,["read"]],
+["The 2 times table",()=>`<h2>The 2 times table</h2>`+quill("Now that you know equal groups, try two of them. 2 × a number means that number twice, also called its <b>double</b>.")+`<div class="box">${pics(2,4)}<table><tr><th>Multiply</th><th>Add</th><th>Total</th></tr>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<tr><td>2 × ${n}</td><td>${n} + ${n}</td><td>${2*n}</td></tr>`).join("")}</table><p><b>Tip:</b> The totals count by 2s.</p></div>`,["two"]],
+["Guided practice",()=>`<h2>Solve it together</h2>`+quill("We will solve one problem in three small steps. The next step opens when you finish the one before."),["g1","g2","g3"],true],
+["Independent practice",()=>`<h2>Your turn</h2>`+quill("Use the pictures. Ask for a hint if you need one."),["i1","i2","i3","i4"]],
+["Matching",()=>`<h2>Match the groups to the addition</h2>`+quill("Choose a card on the left, then its partner on the right.")+`<div class="box"><div class="match" id="match"></div><p class="fb" id="mfb" aria-live="polite"></p></div>`],
+["Knowledge check",()=>`<h2>Knowledge check</h2>`+quill("Show what you understand. You may retry, and points count for answers that are right on the first try."),["k1","k2","k3","k4","k5"]],
+["Lesson complete",()=>`<h2>Lesson complete</h2>`+quill("You finished Lesson 1.1. Your careful work paid off.")+`<div class="box"><h3>${got()} of ${total} points on the first try (${Math.round(got()/total*100)}%)</h3><p>You learned that multiplication finds the total of equal groups.</p><p><label>Your name <input id="name" autocomplete="off"></label></p><p>Type your name, take a screenshot of this box and attach it to your Google Classroom assignment.</p><button id="again">Start the lesson over</button></div>`]];
+
+let S={p:0,done:{},miss:{}};
+try{S=JSON.parse(localStorage.getItem("pca11"))||S}catch(e){}
+const save=()=>{try{localStorage.setItem("pca11",JSON.stringify(S))}catch(e){}};
+const got=()=>Object.keys(S.done).filter(k=>!S.miss[k]).length;
+const ids=()=>S.p==8?pairs.map((_,i)=>"m"+i):pages[S.p][2]||[];
+function status(){
+ $("#score").textContent=`Score: ${got()} / ${total}`;
+ $("#where").textContent=`Part ${S.p+1} of ${pages.length}: ${pages[S.p][0]}`;
+ $("#fill").style.width=(S.p+1)/pages.length*100+"%";
+ $("#back").disabled=!S.p;
+ $("#next").disabled=!ids().every(i=>S.done[i]);
+ $("#next").hidden=S.p==pages.length-1;
+}
+function question(id){
+ const q=Q[id],el=document.createElement("div");el.className="box";
+ el.innerHTML=`<p>${q.q}</p>${q.pic}<div class="opts"></div><button class="hb">Hint</button><div class="fb" aria-live="polite"></div>`;
+ const opts=el.querySelector(".opts"),fb=el.querySelector(".fb");
+ const say=(ok,t)=>{fb.className="fb "+(ok?"ok":"no");fb.textContent=(ok?"Correct. ":"Not yet. ")+t};
+ const answer=(ok,why)=>{
+  say(ok,why+(ok?"":" Hint: "+q.h+" Try again."));
+  if(ok){const first=!S.done[id];S.done[id]=1;lock();save();status();if(first&&pages[S.p][3])render(false)}
+  else{S.miss[id]=1;save()}
+ };
+ const lock=()=>opts.querySelectorAll("button,input").forEach(x=>x.disabled=true);
+ el.querySelector(".hb").onclick=()=>{fb.className="fb";fb.textContent="Quill’s hint: "+q.h};
+ if(q.o){
+  q.o.forEach(([t,why,ok])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>answer(!!ok,why);opts.append(b);if(S.done[id]&&ok)b.className="on"});
+  if(S.done[id]){say(1,q.o.find(o=>o[2])[1]);lock()}
+ }else{
+  const i=document.createElement("input"),b=document.createElement("button"),n=q.a*q.b;
+  i.type="number";i.setAttribute("aria-label","Your answer");b.textContent="Check";b.className="main";
+  const why=id=="g1"?"You counted the groups.":`${Array(q.a).fill(q.b).join(" + ")} = ${n}.`;
+  b.onclick=()=>{if(i.value==="")return;const v=+i.value;
+   answer(v===n,v===n?why:id=="g1"?"We want the number of groups.":v===q.a+q.b?"You added the two numbers. Instead, count every group.":v<n?"That is too few. Check that you counted every group.":"That is too many. Count each group only once.")};
+  i.onkeydown=e=>{if(e.key=="Enter")b.click()};
+  opts.append(i,b);
+  if(S.done[id]){i.value=n;say(1,why);lock()}
+ }
+ return el;
+}
+function matching(){
+ let pick=null;const box=$("#match"),fb=$("#mfb"),right=[2,0,3,1];
+ pairs.forEach((p,i)=>{
+  const l=document.createElement("button"),r=document.createElement("button"),j=right[i];
+  l.textContent=p[0];r.textContent=pairs[j][1];
+  l.disabled=!!S.done["m"+i];r.disabled=!!S.done["m"+j];
+  l.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.classList.remove("on"));l.classList.add("on");pick={i,l}};
+  r.onclick=()=>{
+   if(!pick){fb.textContent="Choose a card on the left first.";return}
+   const ok=pick.i==j,g=pairs[pick.i][0];
+   fb.className="fb "+(ok?"ok":"no");
+   fb.textContent=ok?`Correct. ${g} means adding one group’s size for each group.`:`Not yet. ${pairs[j][1]} does not show ${g}. Count how many numbers are added and what each number is.`;
+   if(ok){S.done["m"+pick.i]=1;pick.l.disabled=r.disabled=true;pick.l.classList.remove("on");pick=null}else S.miss["m"+pick.i]=1;
+   save();status();
+  };
+  box.append(l,r);
+ });
+}
+function render(top=true){
+ const [,html,qs,step]=pages[S.p],page=$("#page");
+ page.innerHTML=html();
+ for(const id of qs||[]){page.append(question(id));if(step&&!S.done[id])break}
+ if($("#bg")){
+  const g=$("#bg"),e=$("#be");
+  [g,e].forEach(s=>{for(let n=1;n<=5;n++)s.add(new Option(n,n));s.value=4;s.onchange=draw});
+  g.value=5;
+  function draw(){const a=+g.value,b=+e.value;$("#built").innerHTML=pics(a,b,"toy")+`<p>${Array(a).fill(b).join(" + ")} = ${a*b}<br><b>${a} × ${b} = ${a*b}</b></p>`}
+  draw();
+ }
+ if($("#match"))matching();
+ if($("#again"))$("#again").onclick=()=>{S={p:0,done:{},miss:{}};save();render()};
+ status();if(top)scrollTo(0,0);
+}
+$("#next").onclick=()=>{S.p++;save();render()};
+$("#back").onclick=()=>{S.p--;save();render()};
+render();
+</script></body></html>
