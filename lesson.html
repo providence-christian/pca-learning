@@ -39,7 +39,7 @@ input[type=number]{width:7rem}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--soft);padding:.3rem;text-align:left}
 nav{display:flex;justify-content:space-between;margin-top:1.5rem;gap:1rem}
 </style></head><body>
-<header><div class="wrap"><div class="top"><strong><a href="/" style="color:inherit">Providence Christian Academy</a></strong><span id="score"></span></div><div id="where"></div><div class="bar"><i id="fill"></i></div></div></header>
+<header><div class="wrap"><div class="top"><strong><a href="/" style="color:inherit">Providence Christian Academy</a></strong><span id="score"></span></div><div id="where"></div><div id="saved" role="status"></div><div class="bar"><i id="fill"></i></div></div></header>
 <main class="wrap"><div id="page"></div><nav><button id="back">Back</button><button id="next" class="main">Next</button></nav></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <!-- PCA MASCOT "Quill": reuse this symbol unchanged in every lesson. Burgundy #741b2f, gold #e0b445, cream #fff4d6. -->
@@ -52,7 +52,9 @@ nav{display:flex;justify-content:space-between;margin-top:1.5rem;gap:1rem}
 <path d="M19 62 72 100 60 104 14 72Z" fill="#e0b445"/>
 <path d="M35 104v5m-6 0h12m18-5v5m-6 0h12" stroke="#c99a2e" stroke-width="3"/>
 </symbol></svg>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+const db=supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co","sb_publishable_gtV8MUuwhRPMt_K0QxZRPw_cCjI-yc6");
 const $=s=>document.querySelector(s);
 const quill=t=>`<div class="quill"><svg viewBox="0 0 100 110" role="img" aria-label="Quill the owl"><use href="#owl"/></svg><p class="say">${t}</p></div>`;
 const pics=(n,e,k="apple")=>`<div class="groups" role="img" aria-label="${n} groups with ${e} in each">${Array(n).fill(`<div class="g">${`<span class="${k}"></span>`.repeat(e)}</div>`).join("")}</div>`;
@@ -97,11 +99,14 @@ const pages=[
 ["Independent practice",()=>`<h2>Your turn</h2>`+quill("Use the pictures. Ask for a hint if you need one."),["i1","i2","i3","i4"]],
 ["Matching",()=>`<h2>Match the groups to the addition</h2>`+quill("Choose a card on the left, then its partner on the right.")+`<div class="box"><div class="match" id="match"></div><p class="fb" id="mfb" aria-live="polite"></p></div>`],
 ["Knowledge check",()=>`<h2>Knowledge check</h2>`+quill("Show what you understand. You may retry, and points count for answers that are right on the first try."),["k1","k2","k3","k4","k5"]],
-["Lesson complete",()=>`<h2>Lesson complete</h2>`+quill("You finished Lesson 1.1. Your careful work paid off.")+`<div class="box"><h3>${got()} of ${total} points on the first try (${Math.round(got()/total*100)}%)</h3><p>You learned that multiplication finds the total of equal groups.</p><p><label>Your name <input id="name" autocomplete="off"></label></p><p>Type your name, take a screenshot of this box and attach it to your Google Classroom assignment.</p><button id="again">Start the lesson over</button></div>`]];
+["Lesson complete",()=>`<h2>Lesson complete</h2>`+quill("You finished Lesson 1.1. Your careful work paid off.")+`<div class="box"><h3>${got()} of ${total} points on the first try (${Math.round(got()/total*100)}%)</h3><p>You learned that multiplication finds the total of equal groups.</p><p>Your score is saved to your account.</p><button id="again">Start the lesson over</button></div>`]];
 
-let S={p:0,done:{},miss:{}};
-try{S=JSON.parse(localStorage.getItem("pca11"))||S}catch(e){}
-const save=()=>{try{localStorage.setItem("pca11",JSON.stringify(S))}catch(e){}};
+let S={p:0,done:{},miss:{}},uid,chain=Promise.resolve();
+const save=()=>{
+ if(S.p==pages.length-1){S.finished=S.finished||new Date().toISOString();S.best=Math.max(S.best||0,got())}
+ const row={user_id:uid,lesson_id:"math-1-1",state:JSON.parse(JSON.stringify(S)),score:S.finished?S.best:got(),total,completed_at:S.finished||null,updated_at:new Date().toISOString()};
+ chain=chain.then(()=>db.from("progress").upsert(row)).then(({error})=>{$("#saved").textContent=error?"Not saved. Check the internet connection.":"Progress saved"}).catch(()=>{$("#saved").textContent="Not saved. Check the internet connection."});
+};
 const got=()=>Object.keys(S.done).filter(k=>!S.miss[k]).length;
 const ids=()=>S.p==8?pairs.map((_,i)=>"m"+i):pages[S.p][2]||[];
 function status(){
@@ -169,10 +174,23 @@ function render(top=true){
   draw();
  }
  if($("#match"))matching();
- if($("#again"))$("#again").onclick=()=>{S={p:0,done:{},miss:{}};save();render()};
+ if($("#again"))$("#again").onclick=()=>{S={p:0,done:{},miss:{},finished:S.finished,best:S.best};save();render()};
  status();if(top)scrollTo(0,0);
 }
 $("#next").onclick=()=>{S.p++;save();render()};
 $("#back").onclick=()=>{S.p--;save();render()};
-render();
+async function start(){
+ $("#back").hidden=$("#next").hidden=true;
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){location.href="/";return}
+ uid=session.user.id;
+ const me=await db.from("profiles").select("status").eq("id",uid).single();
+ if(me.data&&me.data.status!="approved"){location.href="/";return}
+ const r=await db.from("progress").select("state").eq("user_id",uid).eq("lesson_id","math-1-1").maybeSingle();
+ if(me.error||r.error){$("#page").textContent="Your progress could not be loaded. Check the internet connection and reload the page.";return}
+ if(r.data&&r.data.state.done)S=r.data.state;
+ $("#back").hidden=$("#next").hidden=false;
+ render();
+}
+start();
 </script></body></html>

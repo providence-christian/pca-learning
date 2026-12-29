@@ -51,11 +51,16 @@ function SignIn() {
     h("p", { role: "alert" }, msg));
 }
 
+const result = p => !p ? "Not started" : `${p.completed_at ? "Completed " + new Date(p.completed_at).toLocaleDateString() : "In progress"}: ${p.score} of ${p.total} points`;
+
 function Admin() {
+  const [progress, setProgress] = useState([]);
   const [list, setList] = useState(null), [msg, setMsg] = useState("");
   async function load() {
     const { data, error } = await db.from("profiles").select("*").eq("role", "student").order("created_at");
     if (error) setMsg(error.message); else setList(data);
+    const p = await db.from("progress").select("*").eq("lesson_id", "math-1-1");
+    if (p.error) setMsg(p.error.message); else setProgress(p.data);
   }
   useEffect(() => { load(); }, []);
   async function set(id, status) {
@@ -69,17 +74,22 @@ function Admin() {
     (list || []).map(s => h("div", { className: "box", key: s.id },
       h("h2", null, `${s.first_name} ${s.last_initial}.`),
       h("p", null, `Username: ${s.username}. Status: ${s.status}.`),
+      h("p", null, "Multiplication 1.1: " + result(progress.find(p => p.user_id === s.id))),
       s.status !== "approved" && h("button", { onClick: () => set(s.id, "approved") }, "Approve"),
       s.status !== "blocked" && h("button", { className: "alt", onClick: () => set(s.id, "blocked") }, "Block"))));
 }
 
 function Student({ me }) {
-  const [lessons, setLessons] = useState(null), [msg, setMsg] = useState("");
+  const [lessons, setLessons] = useState(null), [msg, setMsg] = useState(""), [mine, setMine] = useState(null);
+  useEffect(() => {
+    db.from("progress").select("*").eq("user_id", me.id).then(({ data, error }) => error ? setMsg(error.message) : setMine(data));
+  }, []);
   useEffect(() => {
     db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
   }, []);
   return h("div", null, h("h1", null, `Welcome, ${me.first_name}`), msg && h("p", null, msg),
     (lessons || []).map(l => box(h("h2", { key: l.id }, l.title),
+      mine && h("p", null, result(mine.find(p => p.lesson_id === l.id))),
       l.id === "math-1-1" && h("a", { className: "btn", href: "lesson.html" }, "Open lesson"))));
 }
 
