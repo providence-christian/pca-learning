@@ -34,6 +34,7 @@ body{background-image:radial-gradient(#ecb76555 3px,transparent 4px);background-
 .hero p{background:#faf5f3;color:#070b0f;border-radius:1rem;padding:.6rem .9rem}
 .stars{color:#ecb765;font-size:2.2rem;letter-spacing:.2rem;margin:0;-webkit-text-stroke:1px #830d4a}
 .meter{height:.9rem;background:#faf5f3;border:2px solid #1c487f;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:#ecb765}
+summary{cursor:pointer;font-weight:600;color:#1c487f;padding:.4rem 0}
 </style></head><body>
 <header><img src="logo.png" alt="Providence Christian Academy"></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="owl" viewBox="0 0 100 110">
@@ -209,7 +210,36 @@ function SignIn() {
 
 const result = p => !p ? "Not started" : `${p.completed_at ? "Completed " + new Date(p.completed_at).toLocaleDateString() : "In progress"}: ${p.score} of ${p.total} points`;
 
+const SKILLS = [
+  ["Equal groups", "eq cnt k1", "Sort snacks or toy cars into equal groups. Say how many groups and how many are in each."],
+  ["Repeated addition", "add k2 m0 m1 m2 m3", "Make 3 groups of 4 objects. Write the addition sentence, then count the total."],
+  ["Reading the × sign", "read two", "Read 4 × 2 aloud as “4 groups of 2” and build it with objects. Try two more."],
+  ["Solving with pictures", "g1 g2 g3 i1 i2 i3 i4 k3", "Draw circles for groups and dots inside them for 2 × 5, 3 × 3 and 4 × 2. Count each total."],
+  ["Doubles and word problems", "k4 k5", "Solve: 2 boxes hold 6 cars each. How many cars? Draw it, then try 2 × 9."]];
+
+function Report({ student, row, onAssigned }) {
+  const [msg, setMsg] = useState("");
+  const st = (row && row.state) || {}, solved = st.done || {}, miss = st.miss || {};
+  async function practice(name, text) {
+    const due = new Date(); due.setDate(due.getDate() + 3);
+    const { error } = await db.from("assignments").insert({ student_id: student, class: "Math", title: "Practice: " + name, instructions: text, due: iso(due) });
+    setMsg(error ? error.message : `Practice assigned: ${name}.`);
+    if (!error) onAssigned();
+  }
+  return h("details", null, h("summary", null, "See skills report"), h("p", { role: "status" }, msg),
+    SKILLS.map(([name, ids, text]) => {
+      const all = ids.split(" "), tried = all.filter(i => solved[i] || miss[i]);
+      const first = tried.filter(i => solved[i] && !miss[i]).length;
+      const need = tried.length && first / tried.length < .8;
+      return h("div", { key: name },
+        h("p", null, h("b", null, name), h("br"),
+          !tried.length ? "Not tried yet." : `${need ? "Needs practice" : "Going well"}: ${first} of ${tried.length} right on the first try${tried.length < all.length ? " so far" : ""}.`),
+        need ? h("button", { className: "alt", onClick: () => practice(name, text) }, "Assign practice") : null);
+    }));
+}
+
 function Admin() {
+  const [round, setRound] = useState(0);
   const [progress, setProgress] = useState([]);
   const [list, setList] = useState(null), [msg, setMsg] = useState("");
   async function load() {
@@ -246,12 +276,13 @@ function Admin() {
   return h("div", null, h("h1", null, "Administrator dashboard"), h("p", { role: "status" }, msg),
     h("button", { className: "alt", onClick: load }, "Refresh list"),
     h("button", { onClick: backup }, "Download backup"),
-    list && h(Assign, { students: list }),
+    list && h(Assign, { key: round, students: list }),
     list && !list.length && box("No student registrations yet."),
     (list || []).map(s => h("div", { className: "box", key: s.id },
       h("h2", null, `${s.first_name} ${s.last_initial}.`),
       h("p", null, `Username: ${s.username}. Status: ${s.status}.`),
       h("p", null, "Multiplication 1.1: " + result(progress.find(p => p.user_id === s.id))),
+      h(Report, { student: s.id, row: progress.find(p => p.user_id === s.id), onAssigned: () => setRound(n => n + 1) }),
       s.status !== "approved" && h("button", { onClick: () => set(s.id, "approved") }, "Approve"),
       s.status !== "blocked" && h("button", { className: "alt", onClick: () => set(s.id, "blocked") }, "Block"))));
 }
