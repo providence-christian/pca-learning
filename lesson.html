@@ -39,6 +39,15 @@ input[type=number]{width:7rem}
 .match{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--soft);padding:.3rem;text-align:left}
 nav{display:flex;justify-content:space-between;margin-top:1.5rem;gap:1rem}
+button,.btn{border-radius:999px;box-shadow:0 4px 0 #ecb765}
+button:active:not(:disabled),.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #ecb765}
+.box{border-radius:1.2rem;box-shadow:0 6px 0 rgba(28,72,127,.12)}
+@keyframes hop{30%{transform:translateY(-14px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.confetti{display:none}}
+.quill svg{width:6.5rem;animation:hop 1s ease .2s}
+.fb svg{width:2.6rem;vertical-align:middle;margin-right:.5rem}.fb.ok svg{animation:hop .8s}
+.confetti{position:fixed;top:-2rem;width:.7rem;height:1.1rem;pointer-events:none;animation:fall 3s linear forwards}
 </style></head><body>
 <header><div class="wrap"><div class="top"><strong><a href="/" style="color:inherit;display:flex;align-items:center;gap:.6rem"><img src="logo.png" alt="" style="width:4rem;height:auto">Providence Christian Academy</a></strong><span id="score"></span></div><div id="where"></div><div id="saved" role="status"></div><div class="bar"><i id="fill"></i></div></div></header>
 <main class="wrap"><div id="page"></div><nav><button id="back">Back</button><button id="next" class="main">Next</button></nav></main>
@@ -122,7 +131,8 @@ function question(id){
  const q=Q[id],el=document.createElement("div");el.className="box";
  el.innerHTML=`<p>${q.q}</p>${q.pic}<div class="opts"></div><button class="hb">Hint</button><div class="fb" aria-live="polite"></div>`;
  const opts=el.querySelector(".opts"),fb=el.querySelector(".fb");
- const say=(ok,t)=>{fb.className="fb "+(ok?"ok":"no");fb.textContent=(ok?"Correct. ":"Not yet. ")+t};
+ const say=(ok,t)=>{fb.className="fb "+(ok?"ok":"no");fb.textContent=(ok?"Correct. ":"Not yet. ")+t;
+  fb.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 100 110" aria-hidden="true"><use href="#owl"/></svg>')};
  const answer=(ok,why)=>{
   say(ok,why+(ok?"":" Hint: "+q.h+" Try again."));
   if(ok){const first=!S.done[id];S.done[id]=1;lock();save();status();if(first&&pages[S.p][3])render(false)}
@@ -176,6 +186,11 @@ function render(top=true){
  }
  if($("#match"))matching();
  if($("#again"))$("#again").onclick=()=>{S={p:0,done:{},miss:{},finished:S.finished,best:S.best};save();render()};
+ if(S.p==pages.length-1)for(let i=0;i<60;i++){
+  const c=document.createElement("i");c.className="confetti";
+  c.style.cssText=`left:${Math.random()*98}%;background:${["#830d4a","#ecb765","#1c487f"][i%3]};animation-delay:${Math.random()}s`;
+  c.onanimationend=()=>c.remove();document.body.append(c);
+ }
  status();if(top)scrollTo(0,0);
 }
 $("#next").onclick=()=>{S.p++;save();render()};

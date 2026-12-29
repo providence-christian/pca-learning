@@ -22,6 +22,18 @@ button.alt{background:#fff;color:#1c487f;border-color:#1c487f}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #1c487f;outline-offset:2px}
 header img{width:min(15rem,62vw);height:auto}
+button,.btn{border-radius:999px;box-shadow:0 4px 0 #ecb765}
+button:active:not(:disabled),.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #ecb765}
+.box{border-radius:1.2rem;box-shadow:0 6px 0 rgba(28,72,127,.12)}
+@keyframes hop{30%{transform:translateY(-14px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.confetti{display:none}}
+body{background-image:radial-gradient(#ecb76555 3px,transparent 4px);background-size:34px 34px}
+.hero{border-radius:1.4rem}
+.hero svg{width:7rem;animation:hop 1s ease .3s 2;cursor:pointer}
+.hero p{background:#faf5f3;color:#070b0f;border-radius:1rem;padding:.6rem .9rem}
+.stars{color:#ecb765;font-size:2.2rem;letter-spacing:.2rem;margin:0;-webkit-text-stroke:1px #830d4a}
+.meter{height:.9rem;background:#faf5f3;border:2px solid #1c487f;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:#ecb765}
 </style></head><body>
 <header><img src="logo.png" alt="Providence Christian Academy"></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="owl" viewBox="0 0 100 110">
@@ -44,8 +56,20 @@ const email = u => u.trim().toLowerCase() + "@students.pca.local";
 const box = (...c) => h("div", { className: "box" }, ...c);
 
 const PAGES = { "math-1-1": "lesson.html" };
+const TIPS = ["Hoo-ray, you’re here! Let’s learn something new.", "A mistake is just a clue. Try again!", "Slow and careful wins. Owls never rush.", "Stuck? Ask for a hint. Good learners do."];
+let tip = 0;
+function stars(p) {
+  const n = !p || !p.completed_at ? 0 : p.score / p.total >= .85 ? 3 : p.score / p.total >= .6 ? 2 : 1;
+  return h("div", null,
+    h("p", { className: "stars", role: "img", "aria-label": n + " of 3 stars" }, "★".repeat(n) + "☆".repeat(3 - n)),
+    h("div", { className: "meter", "aria-hidden": true }, h("i", { style: { width: p && p.total ? 100 * p.score / p.total + "%" : 0 } })));
+}
 const hero = (title, text) => h("div", { className: "hero" },
-  h("svg", { viewBox: "0 0 100 110", role: "img", "aria-label": "Quill the owl" }, h("use", { href: "#owl" })),
+  h("svg", { viewBox: "0 0 100 110", role: "button", "aria-label": "Hear a tip from Quill", tabIndex: 0, onClick: e => {
+    const bird = e.currentTarget;
+    bird.style.animation = "none"; bird.getBoundingClientRect(); bird.style.animation = "hop .8s";
+    bird.parentNode.querySelector("p").textContent = TIPS[tip++ % TIPS.length];
+  } }, h("use", { href: "#owl" })),
   h("div", null, h("h1", null, title), h("p", null, text)));
 
 function Curriculum() {
@@ -165,8 +189,9 @@ function Student({ me }) {
   useEffect(() => {
     db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
   }, []);
-  return h("div", null, hero(`Welcome, ${me.first_name}`, "Here are your lessons."), msg && h("p", null, msg),
+  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), msg && h("p", null, msg),
     (lessons || []).map(l => box(h("h2", { key: l.id }, l.title),
+      mine && stars(mine.find(p => p.lesson_id === l.id)),
       mine && h("p", null, result(mine.find(p => p.lesson_id === l.id))),
       PAGES[l.id] && h("a", { className: "btn", href: PAGES[l.id] }, "Open lesson"))));
 }
