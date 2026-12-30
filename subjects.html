@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Subjects | PCA</title><link rel="icon" href="logo.png">
+<style>
+:root{--c:#830d4a;--t:#fff}*{box-sizing:border-box}body{margin:0;min-height:100vh;font:1.15rem/1.6 system-ui,sans-serif;background:color-mix(in srgb,var(--c) 12%,#faf5f3);color:#070b0f}
+header{background:var(--c);color:var(--t);padding:1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:6px solid #ecb765}header a{color:inherit;font-weight:700}
+main{position:relative;z-index:1;max-width:40rem;margin:auto;padding:1rem}.box,button{border-radius:1rem}.box{background:#fff;border:3px solid var(--c);padding:1rem;margin:1rem 0}
+button{font:inherit;font-weight:700;border:0;background:var(--c);color:var(--t);padding:.7rem 1.1rem;margin:.25rem;cursor:pointer;box-shadow:0 4px 0 #0004}button:disabled{opacity:.45;cursor:default}
+.wide{display:block;width:100%;text-align:left;margin:.6rem 0}input{font:inherit;width:7rem;padding:.5rem;border:3px solid var(--c);border-radius:.6rem}
+.dots{display:flex;flex-wrap:wrap;gap:.5rem}.dots span{display:grid;grid-template-columns:repeat(5,.8rem);gap:3px;border:2px dashed var(--c);border-radius:.6rem;padding:.4rem}.dots i{width:.8rem;height:.8rem;border-radius:50%;background:var(--c)}
+.fx{position:fixed;font-weight:800;color:var(--c);opacity:.28;font-size:2.4rem;pointer-events:none;animation:rise 9s linear infinite}
+.reading .fx{animation:drift 8s ease-in-out infinite alternate}.writing .fx{animation:bounce 2.5s ease-in-out infinite alternate}.life .fx{animation:spin 7s linear infinite}
+@keyframes rise{from{transform:translateY(60vh)}to{transform:translateY(-60vh)}}@keyframes drift{to{transform:translate(18vw,-4vh) rotate(20deg)}}@keyframes bounce{to{transform:translateY(-9vh) rotate(-15deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+.pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.04)}}.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><header><a href="/">Back to PCA</a><b id="title">My subjects</b><a href="room.html">Quill's Room</a></header><div id="fx"></div><main id="app">Loading…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+const db=supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co","sb_publishable_gtV8MUuwhRPMt_K0QxZRPw_cCjI-yc6");
+/* lesson: [title, teaching, ...questions]. "question|right|wrong|wrong" or "question|=first/second/third" */
+const R=(t,p,...q)=>[t,p,...q];
+const math=(t,tip,pairs,div)=>[t,tip,...pairs.map(([a,b])=>div?{q:`Share ${a*b} into ${a} equal groups. How many in each?`,n:b}:{q:`${a} × ${b} = ?`,n:a*b,g:[a,b]})];
+const S={
+math:{name:'Math',c:'#24743f',fx:['+','×','÷','7','='],list:[['Understanding Multiplication','The first lesson. Finish it to unlock the rest.'],
+math('Groups of 2','Times 2 means double.',[[2,3],[2,5],[2,7],[2,4],[2,9]]),math('Groups of 5','Count by fives: 5, 10, 15.',[[5,2],[5,4],[5,3],[5,6],[5,8]]),
+math('Groups of 10','Count by tens. Ten groups of a number ends in 0.',[[10,2],[10,5],[10,3],[10,7],[10,9]]),math('Groups of 3','Count by threes: 3, 6, 9.',[[3,2],[3,4],[3,3],[3,6],[3,7]]),
+math('Groups of 4','Double it, then double again.',[[4,2],[4,3],[4,5],[4,4],[4,6]]),math('Zero and one','Zero groups is 0. One group is the number itself.',[[1,6],[0,5],[8,1],[7,0],[1,9]]),
+math('Turn it around','3 × 5 and 5 × 3 give the same answer.',[[5,3],[3,5],[6,2],[2,6],[4,5]]),math('Sharing equally','Division shares a total into equal groups.',[[2,4],[5,3],[3,3],[4,5],[10,2]],1)]},
+reading:{name:'Reading',c:'#1c5fb8',fx:['A','b','C','d','?'],list:[
+R('The lost glove','Maya found a red glove on the bus. She gave it to the driver. The next day, a small boy thanked her.','What did Maya find?|A red glove|A blue hat|A book','Who got the glove first?|The driver|Her teacher|Her mom','How did the boy likely feel?|Grateful|Angry|Sleepy'),
+R('Garden day','Eli planted beans in April. He watered them each morning. By June, the vines were taller than he was.','When did Eli plant?|April|June|May','What helped the beans grow?|Water|Paint|Ice','Which came last?|Tall vines|Planting|First watering'),
+R('Main idea','Owls hunt at night. They have large eyes and can fly very quietly.','What is this mostly about?|How owls hunt at night|Where to buy owls|Why night is dark','Owls fly…|quietly|loudly|backward','Large eyes help owls…|see in low light|hear better|swim'),
+R('The rainy game','Dark clouds rolled in. The coach blew his whistle and the team ran to the dugout.','What will probably happen?|It will rain|It will snow indoors|The sun will set','Who blew the whistle?|The coach|A fan|The pitcher','Where did the team go?|The dugout|Home|The library'),
+R('Cause and effect','Sam forgot to charge his tablet. During the trip, the screen went black.','Why did the screen go black?|The battery ran out|It broke in half|Sam painted it','What should Sam do next time?|Charge it first|Leave it outside|Drop it','When did it happen?|During the trip|At breakfast|Last year'),
+R('A kind neighbor','Mr. Lee could not rake with his hurt arm. Ana raked his yard and would not take money.','Why did Mr. Lee need help?|His arm was hurt|He was away|He lost the rake','Ana is…|generous|selfish|bored','What did Ana refuse?|Money|Water|A rake'),
+R('Fact or opinion','A fact can be proven. An opinion is what someone thinks or feels.','Which is a fact?|A week has seven days|Fridays are the best|Blue is pretty','Which is an opinion?|Dogs are more fun than cats|Dogs are animals|Cats have whiskers','A fact can be…|proven|only guessed|wished'),
+R('Order of events','First, Noah mixed the batter. Next, he poured it in the pan. Last, he baked the cake.','Put the story in order.|=Mix the batter/Pour it in the pan/Bake the cake','What did Noah make?|A cake|Soup|A salad','What happened first?|Mixing|Baking|Pouring')]},
+writing:{name:'Writing & Spelling',c:'#f2c200',t:'#070b0f',fx:['Aa','Zz','“ ”','!','abc'],list:[
+R('Capital letters','Sentences and names start with a capital letter.','Which is correct?|My dog is Rex.|my dog is Rex.|My dog is rex.','Build the sentence.|=We/like/to/read.','Spell it: a person you like|friend|freind|frend'),
+R('End marks','Use . for telling, ? for asking and ! for excitement.','Where are you going_|?|.|,','We won the game_|!|?|,','Build the question.|=Can/you/help/me?'),
+R('Silent e','A silent e often makes the vowel say its name.','Which has a long a?|cake|cat|cap','Add e to hop:|hope|hoop|hopp','Spell it: you ride it|bike|bik|byke'),
+R('Nouns','A noun names a person, place or thing.','Which is a noun?|school|run|quickly','Which is a person?|teacher|table|town','Build the sentence.|=The/bird/sat/on/a/branch.'),
+R('Verbs','A verb is an action or being word.','Which is a verb?|jump|green|chair','She ___ to school.|walks|walk|walking','Build the sentence.|=Sam/throws/the/ball.'),
+R('There, their, they’re','There is a place. Their shows owning. They’re means they are.','___ dog is big.|Their|There|They’re','Put it over ___.|there|their|they’re','___ coming today.|They’re|Their|There'),
+R('Describing words','Adjectives tell more about a noun.','Which is an adjective?|shiny|sing|spoon','Spell it: very pretty|beautiful|beutiful|beautifull','Build the sentence.|=The/tall/tree/swayed.'),
+R('A strong paragraph','Start with a topic sentence, add details, then wrap up.','Put the paragraph in order.|=I love camping./We build a fire and tell stories./That is why camping is my favorite.','The first sentence tells the…|topic|ending|page number','Details should…|support the topic|change the subject|be left out')]},
+life:{name:'Life Skills',c:'#d65f0e',fx:['●','■','▲','◆','✓'],list:[
+R('Washing hands','Clean hands stop germs from spreading.','Put the steps in order.|=Wet your hands/Scrub with soap/Rinse/Dry','Scrub for about…|20 seconds|2 seconds|1 hour','Wash before…|eating|sleeping only|never'),
+R('Emergencies','Call 911 for a fire, a bad injury or danger.','Which number is for emergencies?|911|411|123','Tell the operator first…|where you are|your favorite food|a joke','Hang up…|when they say to|right away|before talking'),
+R('Money basics','4 quarters, 10 dimes or 20 nickels make one dollar.','How many quarters in $1?|4|10|5','$5 minus $2 is…|$3|$7|$2','Which is a need?|Food|A new game|Stickers'),
+R('Telling time','The short hand shows hours. The long hand shows minutes.','The long hand on 6 means…|30 minutes|6 hours|15 minutes','One hour is…|60 minutes|100 minutes|30 minutes','School at 8:00, wake 1 hour before:|7:00|9:00|6:00'),
+R('Simple snack','Stay safe and clean in the kitchen.','Make a sandwich in order.|=Wash hands/Get two slices of bread/Add the filling/Clean up','Before using the stove…|ask an adult|run|close your eyes','Milk belongs in the…|fridge|cupboard|car'),
+R('Manners','Kind words and good listening show respect.','Someone helps you. Say…|Thank you|Nothing|Go away','When others talk…|listen|shout|walk off','If you bump someone…|say sorry|laugh|hide'),
+R('Internet safety','Keep private information private.','Share your password with…|a trusted adult only|online strangers|everyone','A stranger asks your address.|Tell an adult|Send it|Send a photo','A mean message arrives.|Save it and tell an adult|Send a meaner one|Keep it secret'),
+R('Getting ready','A routine helps mornings go smoothly.','Put the morning in order.|=Wake up/Get dressed/Eat breakfast/Brush teeth/Leave','Pack your bag…|the night before|after school starts|never','A good bedtime helps you…|feel rested|stay tired|forget things')]}};
+const $=s=>document.querySelector(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const app=$('#app');let uid,done={};
+const idOf=(k,i)=>k==='math'?(i?'math-w'+i:'math-1-1'):({reading:'read',writing:'write',life:'life'})[k]+'-w'+(i+1);
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const speak=t=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u)};
+function theme(k){const s=S[k];document.body.className=k||'';document.documentElement.style.setProperty('--c',s?.c||'#830d4a');document.documentElement.style.setProperty('--t',s?.t||'#fff');$('#title').textContent=s?.name||'My subjects';
+ $('#fx').replaceChildren(...(s?[...s.fx,...s.fx]:[]).map((c,i)=>{const e=el('span',c,'fx');e.style.cssText=`left:${(i*97)%92}%;top:${15+(i*37)%70}%;animation-delay:-${i}s`;return e}))}
+function home(){const k=location.hash.slice(1),s=S[k];theme(s?k:'');app.replaceChildren();speechSynthesis.cancel();
+ if(!s){for(const key in S){const x=S[key],n=x.list.filter((l,i)=>done[idOf(key,i)]).length,b=el('button',`${x.name} (${n} of ${x.list.length} done)`,'wide');b.style.cssText=`background:${x.c};color:${x.t||'#fff'};font-size:1.4rem;padding:1.3rem`;b.onclick=()=>location.hash=key;app.append(b)}return}
+ const all=el('button','All subjects');all.onclick=()=>location.hash='';app.append(all);let open=true;
+ s.list.forEach((l,i)=>{const d=done[idOf(k,i)],b=el('button',`${d?'✓ Done':open?'Start':'Locked'}: ${i+1}. ${l[0]}`,'wide');b.disabled=!d&&!open;b.onclick=()=>k==='math'&&!i?location.href='lesson.html':lesson(k,i);app.append(b);open=!!d})}
+function lesson(k,i){const [title,teach,...qs]=S[k].list[i];let at=0,first=0,missed=false;
+ function show(){app.replaceChildren();const back=el('button','Back to the list');back.onclick=home;const box=el('div',null,'box pop'),msg=el('p');msg.setAttribute('role','status');
+  const raw=qs[at],parts=typeof raw==='string'?raw.split('|'):null,text=parts?parts[0]:raw.q,read=el('button','Read to me');read.onclick=()=>speak(teach+' '+text);
+  box.append(el('h2',title),el('p',teach),read,el('h3',`${at+1} of ${qs.length}: ${text}`));app.append(back,box);
+  const right=()=>{if(!missed)first++;msg.textContent='Correct! Nice work.';box.querySelectorAll('button,input').forEach(x=>x.disabled=true);const n=el('button',at+1<qs.length?'Next':'Finish');n.onclick=()=>{at++;missed=false;at<qs.length?show():finish()};box.append(n)};
+  const wrong=()=>{missed=true;msg.textContent='Not yet. Try again!';box.classList.remove('shake','pop');void box.offsetWidth;box.classList.add('shake')};
+  if(!parts){if(raw.g&&raw.g[0]){const d=el('div',null,'dots');for(let a=0;a<raw.g[0];a++){const g=el('span');for(let b=0;b<raw.g[1];b++)g.append(el('i'));d.append(g)}box.append(d)}
+   const inp=el('input'),go=el('button','Check');inp.inputMode='numeric';inp.setAttribute('aria-label','Your answer');go.onclick=()=>inp.value.trim()!==''&&+inp.value===raw.n?right():wrong();inp.onkeydown=e=>e.key==='Enter'&&go.click();box.append(el('p'),inp,go)}
+  else if(parts[1][0]==='='){const want=parts[1].slice(1).split('/'),line=el('p','Tap in order: ');let n=0;box.append(line);shuffle(want).forEach(w=>{const b=el('button',w);b.onclick=()=>{if(w!==want[n])return wrong();n++;b.disabled=true;line.textContent+=w+(n<want.length?' → ':'');if(n===want.length)right()};box.append(b)})}
+  else shuffle(parts.slice(1)).forEach(c=>{const b=el('button',c,'wide');b.onclick=()=>c===parts[1]?right():wrong();box.append(b)});
+  box.append(msg)}
+ async function finish(){const id=idOf(k,i);app.replaceChildren(el('p','Saving…'));
+  if(!done[id]){const now=new Date().toISOString();const {error}=await db.from('progress').upsert({user_id:uid,lesson_id:id,state:{},score:first,total:qs.length,completed_at:now,updated_at:now},{onConflict:'user_id,lesson_id'});
+   if(error){const r=el('button','Try saving again');r.onclick=finish;app.replaceChildren(el('p','Not saved: '+error.message),r);return}
+   done[id]=true;await db.rpc('pca_claim_lesson_rewards')}
+  const b=el('button','Keep going');b.onclick=home;const box=el('div',null,'box pop');box.append(el('h2','Lesson complete!'),el('p',`${first} of ${qs.length} right on the first try.`),b);app.replaceChildren(box)}
+ show()}
+async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return location.href='/';uid=session.user.id;
+ const {data,error}=await db.from('progress').select('lesson_id,completed_at').eq('user_id',uid);if(error)return app.textContent='Could not load: '+error.message;
+ data.forEach(p=>{if(p.completed_at)done[p.lesson_id]=true});addEventListener('hashchange',home);home()}
+start();
+</script></body></html>

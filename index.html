@@ -99,7 +99,7 @@ function Curriculum() {
     if (ok) setTitle("");
   }
   return h("div", null, h("h1", null, "Curriculum"), h("p", { role: "status" }, msg),
-    list.map((l, i) => h("div", { className: "box", key: l.id },
+    list.map((l, i) => !/-w\d+$/.test(l.id) && h("div", { className: "box", key: l.id },
       h("h2", null, l.title),
       h("p", null, !PAGES[l.id] ? "Planned. The lesson page has not been built yet." : l.published ? "Visible to students." : "Hidden from students."),
       PAGES[l.id] && h("button", { onClick: () => change(l.id, { published: !l.published }) }, l.published ? "Hide" : "Show"),
@@ -135,7 +135,7 @@ function Week({ me }) {
   const done = a => !!a.done_at || auto(a);
   const week = list.filter(a => a.due <= end && (a.due >= start || !done(a) || new Date(a.done_at) >= monday));
   return h("div", null, h("h2", null, "This week"), h("p", { role: "status" }, msg), bar(week.filter(done).length, week.length),
-    CLASSES.map(c => h("div", { className: "box", key: c }, h("h2", null, c),
+    CLASSES.map(c => h("div", { className: "box", key: c, style: { borderColor: { Math: "#24743f", Reading: "#1c5fb8", "Writing & Spelling": "#f2c200", "Life Skills": "#d65f0e" }[c] } }, h("h2", null, c),
       !week.some(a => a.class === c) && h("p", null, "Nothing assigned right now."),
       week.filter(a => a.class === c).map(a => h("div", { key: a.id },
         h("p", null, h("b", null, (done(a) ? "✓ " : "") + a.title), h("br"),
@@ -322,11 +322,8 @@ function Student({ me }) {
   useEffect(() => {
     db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
   }, []);
-  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h("p", null, h("a", { className: "btn", href: "room.html" }, "Enter Quill's Room")), earned && box(earned), h(Week, { me }), h("h2", null, "My lessons"), msg && h("p", null, msg),
-    (lessons || []).map(l => box(h("h2", { key: l.id }, l.title),
-      mine && stars(mine.find(p => p.lesson_id === l.id)),
-      mine && h("p", null, result(mine.find(p => p.lesson_id === l.id))),
-      PAGES[l.id] && h("a", { className: "btn", href: PAGES[l.id] }, "Open lesson"))));
+  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h("p", null, h("a", { className: "btn", href: "room.html" }, "Enter Quill's Room")), earned && box(earned), h("h2", null, "My subjects"), [["math", "Math", "#24743f"], ["reading", "Reading", "#1c5fb8"], ["writing", "Writing & Spelling", "#f2c200"], ["life", "Life Skills", "#d65f0e"]]
+    .map(([k, n, c]) => h("a", { key: k, className: "btn", href: "subjects.html#" + k, style: { display: "block", textAlign: "center", background: c, borderColor: c, color: k === "writing" ? "#070b0f" : "#fff", fontSize: "1.3rem" } }, n)), h(Week, { me }));
 }
 
 function App() {
