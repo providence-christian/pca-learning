@@ -238,6 +238,29 @@ function Report({ student, row, onAssigned }) {
     }));
 }
 
+function Rewards({ student }) {
+  const [rooms, setRooms] = useState([]), [open, setOpen] = useState([]), [wallet, setWallet] = useState(null), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  async function load() {
+    const [r, u, w] = await Promise.all([db.from("pca_rooms").select("*").eq("is_active", true).order("sort_order"),
+      db.from("pca_room_unlocks").select("room_id").eq("user_id", student), db.from("pca_wallets").select("*").eq("user_id", student).maybeSingle()]);
+    const bad = r.error || u.error || w.error;
+    if (bad) return setMsg(bad.message);
+    setRooms(r.data); setOpen(u.data.map(x => x.room_id)); setWallet(w.data);
+  }
+  async function run(name, args, done) {
+    setBusy(true);
+    const { error } = await db.rpc(name, args);
+    setMsg(error ? error.message : done);
+    await load(); setBusy(false);
+  }
+  const give = n => run("pca_admin_adjust_wallet", { p_user_id: student, p_coins_delta: n, p_xp_delta: 0, p_reason: "Reward from administrator" }, `Added ${n} coins.`);
+  return h("details", { onToggle: e => e.target.open && load() }, h("summary", null, "Coins and rooms"), h("p", { role: "status" }, msg),
+    h("p", null, wallet ? `Coins: ${wallet.coins}. XP: ${wallet.xp}. Level: ${wallet.level}.` : "No wallet found yet."),
+    wallet && [10, 25, 100].map(n => h("button", { key: n, className: "alt", disabled: busy, onClick: () => give(n) }, `Give ${n} coins`)),
+    h("div", null, rooms.map(r => open.includes(r.id) ? h("p", { key: r.id }, `${r.name}: unlocked`)
+      : h("button", { key: r.id, disabled: busy, onClick: () => run("pca_admin_unlock_room", { p_user_id: student, p_room_id: r.id }, `${r.name} unlocked.`) }, `Unlock ${r.name}`))));
+}
+
 function Admin() {
   const [round, setRound] = useState(0);
   const [progress, setProgress] = useState([]);
@@ -283,19 +306,23 @@ function Admin() {
       h("p", null, `Username: ${s.username}. Status: ${s.status}.`),
       h("p", null, "Multiplication 1.1: " + result(progress.find(p => p.user_id === s.id))),
       h(Report, { student: s.id, row: progress.find(p => p.user_id === s.id), onAssigned: () => setRound(n => n + 1) }),
+      h(Rewards, { student: s.id }),
       s.status !== "approved" && h("button", { onClick: () => set(s.id, "approved") }, "Approve"),
       s.status !== "blocked" && h("button", { className: "alt", onClick: () => set(s.id, "blocked") }, "Block"))));
 }
 
 function Student({ me }) {
-  const [lessons, setLessons] = useState(null), [msg, setMsg] = useState(""), [mine, setMine] = useState(null);
+  const [lessons, setLessons] = useState(null), [msg, setMsg] = useState(""), [mine, setMine] = useState(null), [earned, setEarned] = useState("");
+  useEffect(() => {
+    db.rpc("pca_claim_lesson_rewards").then(({ data }) => data > 0 && setEarned(`You earned ${data * 10} coins and ${data * 20} XP for finishing lessons!`));
+  }, []);
   useEffect(() => {
     db.from("progress").select("*").eq("user_id", me.id).then(({ data, error }) => error ? setMsg(error.message) : setMine(data));
   }, []);
   useEffect(() => {
     db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
   }, []);
-  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h("p", null, h("a", { className: "btn", href: "room.html" }, "Enter Quill's Room")), h(Week, { me }), h("h2", null, "My lessons"), msg && h("p", null, msg),
+  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h("p", null, h("a", { className: "btn", href: "room.html" }, "Enter Quill's Room")), earned && box(earned), h(Week, { me }), h("h2", null, "My lessons"), msg && h("p", null, msg),
     (lessons || []).map(l => box(h("h2", { key: l.id }, l.title),
       mine && stars(mine.find(p => p.lesson_id === l.id)),
       mine && h("p", null, result(mine.find(p => p.lesson_id === l.id))),
