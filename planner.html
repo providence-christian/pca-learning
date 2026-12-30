@@ -1,10 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calendar and Planner | PCA</title><link rel="icon" href="logo.png">
-<style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Righteous&family=Caveat:wght@700&family=Merriweather:wght@700&family=Baloo+2:wght@700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;font:1rem/1.5 system-ui,sans-serif;background:#faf5f3;color:#070b0f}header{background:#830d4a;color:#fff;border-bottom:6px solid #ecb765;padding:1rem;display:flex;justify-content:space-between}header a{color:#fff;font-weight:700}
 main{max-width:60rem;margin:auto;padding:1rem}button,select,input,textarea{font:inherit;padding:.45rem .7rem;border-radius:.6rem;border:2px solid #1c487f;background:#fff;color:#070b0f;margin:.15rem}button{cursor:pointer;font-weight:700;color:#1c487f}button.on{background:#1c487f;color:#fff}
 label{display:inline-block;margin:.2rem .5rem .2rem 0}.box{background:#fff;border:2px solid #ecb765;border-radius:1rem;padding:.8rem;margin:.7rem 0}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cal button{min-height:4.2rem;margin:0;padding:.2rem;display:block;text-align:left}.cal i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin:1px}
 .scroll{overflow-x:auto}td,th{border-bottom:1px solid #ddd;padding:.35rem .6rem;text-align:left}
+body{font-family:Fredoka,system-ui,sans-serif;background:linear-gradient(150deg,#c5f6fa,#e5dbff 50%,#ffe3e3) fixed}header{background:linear-gradient(90deg,#7048e8,#e64980,#f76707);border:0}header b,h2,h3{font-family:"Baloo 2",sans-serif}.cal button:nth-of-type(3n){background:#fff9db}.cal button:nth-of-type(3n+1){background:#e6fcf5}.cal button:nth-of-type(3n+2){background:#f3f0ff}.cal button.on{background:#7048e8}
 </style></head><body><header><a href="/">Back to PCA</a><b>Calendar and Planner</b></header><main id="app">Loading…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
 const db=supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co","sb_publishable_gtV8MUuwhRPMt_K0QxZRPw_cCjI-yc6");
@@ -18,10 +19,11 @@ const FORMS={
  Planner:['pca_events',[['day','Date','date'],['title','Plan','text'],['notes','Notes','area'],['student_id','Show to','share'],['done','Done','check']]],
  'Grade book':['pca_grades',[['student_id','Student','student'],['class','Subject','class'],['title','Work','text'],['score','Score','number'],['total','Out of','number'],['day','Date','date'],['notes','Notes','area']]],
  Assignments:['assignments',[['student_id','Student','student'],['class','Subject','class'],['title','Title','text'],['instructions','Directions','area'],['due','Due','date']]],
+ Devotions:['pca_devotions',[['day','Date','date'],['reference','Verse reference','text'],['verse','Verse','area'],['thought','Devotion','area'],['question','Question','text']]],
  Students:['profiles',[['first_name','First name','text'],['last_initial','Last initial','text'],['status','Status','status']]]};
 const name=id=>data.profiles.find(p=>p.id===id)?.first_name||'Just me';
-const mine=r=>!who||r.student_id===who;
-async function load(){const names=['profiles','assignments','progress','pca_chores','pca_chore_done','pca_events','pca_grades'];
+const mine=r=>!who||r.student_id===undefined||r.student_id===who;
+async function load(){const names=['profiles','assignments','progress','pca_chores','pca_chore_done','pca_events','pca_grades','pca_devotions'];
  const res=await Promise.all(names.map(n=>db.from(n).select('*')));const bad=res.find(r=>r.error);if(bad){msg='Could not load: '+bad.error.message}names.forEach((n,i)=>data[n]=res[i].data||[]);draw()}
 async function run(q){const {error}=await q;msg=error?'Not saved: '+error.message:'Saved.';if(!error)editing=null;await load()}
 function onDay(d){const w=WEEK[new Date(d+'T12:00').getDay()],out=[];
@@ -40,10 +42,10 @@ function form(app,key){const [table,fields]=FORMS[key],row=editing||{},f=el('for
   const opts={student:data.profiles.filter(p=>p.role==='student').map(p=>[p.id,p.first_name]),share:[['','Just me'],...data.profiles.filter(p=>p.role==='student').map(p=>[p.id,p.first_name])],class:CLASSES.map(c=>[c,c]),status:['pending','approved','blocked'].map(c=>[c,c])}[type];
   if(opts){i=el('select');opts.forEach(([v,t])=>{const o=el('option',t);o.value=v;i.append(o)});i.value=row[k]??opts[0]?.[0]??''}
   else if(type==='days'){i=el('span');WEEK.forEach(w=>{const c=el('input');c.type='checkbox';c.value=w;c.checked=(row.days||'').includes(w);const t=el('label');t.append(c,w);i.append(t)})}
-  else{i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type==='check'?'checkbox':type;if(type==='number')i.step='any';if(type==='check')i.checked=!!row[k];else i.value=row[k]??(type==='date'&&k!=='on_date'?day:'');i.required=['title','score','total','first_name'].includes(k)||(type==='date'&&k!=='on_date')}
+  else{i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type==='check'?'checkbox':type;if(type==='number')i.step='any';if(type==='check')i.checked=!!row[k];else i.value=row[k]??(type==='date'&&k!=='on_date'?day:'');i.required=['title','score','total','first_name','reference','verse'].includes(k)||(type==='date'&&k!=='on_date')}
   i.setAttribute('name',k);l.append(i);f.append(l)});
  f.append(el('button',editing?'Save changes':'Add'));if(editing)f.append(btn('Cancel',e=>{e.preventDefault();editing=null;draw()}));
- f.onsubmit=e=>{e.preventDefault();const v={};fields.forEach(([k,,type])=>{const i=f.querySelector(`[name="${k}"]`);v[k]=type==='days'?[...i.querySelectorAll(':checked')].map(c=>c.value).join(','):type==='check'?i.checked:i.value===''?(k==='notes'||k==='instructions'?'':null):i.value});
+ f.onsubmit=e=>{e.preventDefault();const v={};fields.forEach(([k,,type])=>{const i=f.querySelector(`[name="${k}"]`);v[k]=type==='days'?[...i.querySelectorAll(':checked')].map(c=>c.value).join(','):type==='check'?i.checked:i.value===''?(['notes','instructions','thought','question'].includes(k)?'':null):i.value});
   run(editing?db.from(table).update(v).eq('id',editing.id).select().single():db.from(table).insert(v))};
  if(key!=='Students'||editing)app.append(f);
  let rows=data[table].filter(r=>key==='Students'?r.role==='student':key==='Planner'?!who||!r.student_id||r.student_id===who:mine(r));

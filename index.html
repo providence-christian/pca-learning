@@ -342,6 +342,7 @@ function App() {
   return h("div", null,
     h("button", { className: "alt", onClick: () => db.auth.signOut() }, "Sign out"),
     msg && box(msg),
+    me && me.status === "approved" && h("a", { className: "btn", href: "devotion.html", style: { display: "block", textAlign: "center", fontSize: "1.3rem" } }, me.role === "admin" ? "Daily devotion and answers" : "Start here: today’s devotion (5 coins)"),
     me && me.status === "approved" && h("a", { className: "btn", href: "planner.html" }, me.role === "admin" ? "Calendar, planner and grade book" : "My calendar and chores"),
     me && (me.status !== "approved"
       ? box(h("h2", null, me.status === "blocked" ? "This account is blocked" : "Waiting for approval"),

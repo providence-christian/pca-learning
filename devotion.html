@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Devotion | PCA</title><link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>body{margin:0;min-height:100vh;font:1.2rem/1.7 Lora,Georgia,serif;background:linear-gradient(160deg,#ffd6a5,#ffadc6 45%,#bdb2ff) fixed;color:#1d1335}header{background:#5b2a9d;color:#fff;padding:1rem;font:700 1.4rem Fredoka,system-ui;text-align:center}main{max-width:36rem;margin:auto;padding:1rem}.box{background:#fffdf8;border-radius:1.5rem;padding:1.3rem;margin:1rem 0;box-shadow:0 8px 0 #5b2a9d40}blockquote{margin:0;font-size:1.5rem;font-style:italic}h2{font-family:Fredoka,system-ui;color:#c2255c}textarea,button{font:inherit;width:100%;box-sizing:border-box;border-radius:1rem;padding:.7rem}textarea{border:3px solid #bdb2ff}button{background:#e8590c;color:#fff;border:0;font-family:Fredoka,system-ui;font-weight:700}</style></head>
+<body><header>Daily Devotion</header><main id="app">Loading…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+const db=supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co","sb_publishable_gtV8MUuwhRPMt_K0QxZRPw_cCjI-yc6");
+/* World English Bible (public domain). [reference, verse, thought, question] */
+const D=[
+['Philippians 4:13','I can do all things through Christ, who strengthens me.','Hard work is easier when you do not face it alone.','What hard thing can you ask God to help with today?'],
+['Ephesians 4:32','And be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you.','Forgiveness is a choice we can make because we were forgiven.','Who can you be kind to today?'],
+['Colossians 3:23','And whatever you do, work heartily, as for the Lord, and not for men,','Chores and schoolwork count, even when nobody is watching.','Which job will you do your best on today?'],
+['Psalm 119:105','Your word is a lamp to my feet, and a light for my path.','A lamp shows the next step, even if not the whole road.','What is one next step you need help seeing?'],
+['Psalm 56:3','When I am afraid, I will put my trust in you.','Feeling afraid is normal. You can bring it to God.','What worries you, and who can you talk to about it?'],
+['1 John 4:19','We love him, because he first loved us.','God moved toward us first.','How have you seen love from God or your family?'],
+['1 Thessalonians 5:16-18','Always rejoice. Pray without ceasing. In everything give thanks, for this is the will of God in Christ Jesus toward you.','Thankfulness helps us notice what is good.','Name three things you are thankful for.'],
+['Galatians 6:9','Let’s not be weary in doing good, for we will reap in due season, if we don’t give up.','Good habits grow slowly, like seeds.','What good thing will you keep doing?'],
+['James 1:19','So, then, my beloved brothers, let every man be swift to hear, slow to speak, and slow to anger;','Listening first can stop an argument before it starts.','When can you listen before you talk today?'],
+['1 Peter 5:7','casting all your worries on him, because he cares for you.','You do not have to carry worries by yourself.','What do you want to hand over in prayer?'],
+['Matthew 5:16','Even so, let your light shine before men, that they may see your good works and glorify your Father who is in heaven.','Good actions can point people to God.','How can you help someone today?'],
+['1 Timothy 4:12','Let no man despise your youth; but be an example to those who believe in word, in your way of life, in love, in spirit, in faith, and in purity.','You are not too young to set an example.','Where can you set an example this week?'],
+['Romans 12:21','Don’t be overcome by evil, but overcome evil with good.','We can answer unkindness with something better.','What good response could you give to something unfair?'],
+['John 3:16','For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life.','This verse sums up the good news of God’s love.','What does this verse tell you about God?']];
+const app=document.getElementById('app'),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return location.href='/';const uid=session.user.id;
+ const [me,own,log]=await Promise.all([db.from('profiles').select('role').eq('id',uid).single(),db.from('pca_devotions').select('*').eq('day',day).maybeSingle(),db.from('pca_devotion_log').select('*').order('day',{ascending:false}).limit(30)]);
+ const bad=me.error||own.error||log.error;if(bad)return app.textContent='Could not load: '+bad.message;
+ const b=D[Math.floor(Date.parse(day)/864e5)%D.length],d=own.data||{reference:b[0],verse:b[1],thought:b[2],question:b[3]};
+ const card=el('div',null,'box');card.append(el('h2',d.reference+(own.data?'':' (WEB)')),el('blockquote',d.verse),el('p',d.thought||''));app.replaceChildren(card);
+ const box=el('div',null,'box');app.append(box);
+ if(me.data.role==='admin'){box.append(el('h2','His answers'));if(!log.data.length)box.append(el('p','None yet.'));log.data.forEach(x=>box.append(el('p',`${x.day}: ${x.answer}`)));return}
+ box.append(el('h2',d.question||'What is one thing you learned?'));
+ if(log.data.some(x=>x.day===day&&x.user_id===uid))return box.append(el('p','Done for today. You earned your 5 coins. See you tomorrow!'));
+ const t=el('textarea'),go=el('button','I read it. Collect 5 coins'),msg=el('p');t.rows=3;t.setAttribute('aria-label','Your answer');msg.setAttribute('role','status');
+ go.onclick=async()=>{if(t.value.trim().length<10)return msg.textContent='Write a short sentence first.';go.disabled=true;const {data,error}=await db.rpc('pca_claim_devotion',{p_answer:t.value});
+  if(error||!data){go.disabled=false;return msg.textContent=error?'Not saved: '+error.message:'Not saved. Refresh and check whether it is already done.'}box.replaceChildren(el('h2','Well done!'),el('p','You earned 5 coins.'))};
+ box.append(t,go,msg)}
+start();
+</script><script src="nav.js"></script></body></html>
