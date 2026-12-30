@@ -60,6 +60,7 @@ function theme(k){const s=S[k];document.body.className=k||'';document.documentEl
 function home(){const k=location.hash.slice(1),s=S[k];theme(s?k:'');app.replaceChildren();speechSynthesis.cancel();
  if(!s){for(const key in S){const x=S[key],n=x.list.filter((l,i)=>done[idOf(key,i)]).length,b=el('button',`${x.name} (${n} of ${x.list.length} done)`,'wide');b.style.cssText=`background:${x.c};color:${x.t||'#fff'};font-size:1.4rem;padding:1.3rem`;b.onclick=()=>location.hash=key;app.append(b)}return}
  const all=el('button','All subjects');all.onclick=()=>location.hash='';app.append(all);let open=true;
+ if(k==='life'){const c=el('button','My chores for today','wide');c.onclick=()=>location.href='planner.html';app.append(c)}
  s.list.forEach((l,i)=>{const d=done[idOf(k,i)],b=el('button',`${d?'✓ Done':open?'Start':'Locked'}: ${i+1}. ${l[0]}`,'wide');b.disabled=!d&&!open;b.onclick=()=>k==='math'&&!i?location.href='lesson.html':lesson(k,i);app.append(b);open=!!d})}
 function lesson(k,i){const [title,teach,...qs]=S[k].list[i];let at=0,first=0,missed=false;
  function show(){app.replaceChildren();const back=el('button','Back to the list');back.onclick=home;const box=el('div',null,'box pop'),msg=el('p');msg.setAttribute('role','status');
