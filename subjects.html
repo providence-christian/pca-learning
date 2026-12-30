@@ -10,6 +10,7 @@ button{font:inherit;font-weight:700;border:0;background:var(--c);color:var(--t);
 .reading .fx{animation:drift 8s ease-in-out infinite alternate}.writing .fx{animation:bounce 2.5s ease-in-out infinite alternate}.life .fx{animation:spin 7s linear infinite}
 @keyframes rise{from{transform:translateY(60vh)}to{transform:translateY(-60vh)}}@keyframes drift{to{transform:translate(18vw,-4vh) rotate(20deg)}}@keyframes bounce{to{transform:translateY(-9vh) rotate(-15deg)}}@keyframes spin{to{transform:rotate(360deg)}}
 .pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.04)}}.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+select{font:inherit;padding:.4rem}.paper p{white-space:pre-wrap}.q{break-inside:avoid;margin:1rem 0}@media print{header,.fx,button,select,main>b{display:none!important}body{background:#fff!important;font-size:12pt}.box{border:0;padding:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><header><a href="/">Back to PCA</a><b id="title">My subjects</b><a href="room.html">Quill's Room</a></header><div id="fx"></div><main id="app">Loading…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
@@ -18,7 +19,7 @@ const db=supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co","sb_pu
 const R=(t,p,...q)=>[t,p,...q];
 const math=(t,tip,pairs,div)=>[t,tip,...pairs.map(([a,b])=>div?{q:`Share ${a*b} into ${a} equal groups. How many in each?`,n:b}:{q:`${a} × ${b} = ?`,n:a*b,g:[a,b]})];
 const S={
-math:{name:'Math',c:'#24743f',fx:['+','×','÷','7','='],list:[['Understanding Multiplication','The first lesson. Finish it to unlock the rest.'],
+math:{name:'Math',c:'#24743f',fx:['+','×','÷','7','='],list:[['Understanding Multiplication','Multiplication means equal groups. 3 × 2 is 3 groups of 2.',{q:'3 × 2 = ?',n:6,g:[3,2]},{q:'4 × 2 = ?',n:8,g:[4,2]},{q:'2 × 5 = ?',n:10,g:[2,5]},{q:'3 × 3 = ?',n:9,g:[3,3]}],
 math('Groups of 2','Times 2 means double.',[[2,3],[2,5],[2,7],[2,4],[2,9]]),math('Groups of 5','Count by fives: 5, 10, 15.',[[5,2],[5,4],[5,3],[5,6],[5,8]]),
 math('Groups of 10','Count by tens. Ten groups of a number ends in 0.',[[10,2],[10,5],[10,3],[10,7],[10,9]]),math('Groups of 3','Count by threes: 3, 6, 9.',[[3,2],[3,4],[3,3],[3,6],[3,7]]),
 math('Groups of 4','Double it, then double again.',[[4,2],[4,3],[4,5],[4,4],[4,6]]),math('Zero and one','Zero groups is 0. One group is the number itself.',[[1,6],[0,5],[8,1],[7,0],[1,9]]),
@@ -51,17 +52,38 @@ R('Manners','Kind words and good listening show respect.','Someone helps you. Sa
 R('Internet safety','Keep private information private.','Share your password with…|a trusted adult only|online strangers|everyone','A stranger asks your address.|Tell an adult|Send it|Send a photo','A mean message arrives.|Save it and tell an adult|Send a meaner one|Keep it secret'),
 R('Getting ready','A routine helps mornings go smoothly.','Put the morning in order.|=Wake up/Get dressed/Eat breakfast/Brush teeth/Leave','Pack your bag…|the night before|after school starts|never','A good bedtime helps you…|feel rested|stay tired|forget things')]}};
 const $=s=>document.querySelector(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-const app=$('#app');let uid,done={};
+const app=$('#app');let uid,done={},admin=false,who,students=[],rows=[];
+const unlocked=(k,i)=>admin||!i||done[idOf(k,i-1)]||done[idOf(k,i)];
+function progress(){done={};rows.filter(p=>p.user_id===who&&p.completed_at).forEach(p=>done[p.lesson_id]=p)}
+function sheet(k,i,key){theme(k);$('#fx').replaceChildren();const [title,teach,...qs]=S[k].list[i];app.replaceChildren();
+ const back=el('button','Back');back.onclick=home;const pr=el('button','Print or save as PDF');pr.onclick=()=>print();app.append(back,pr);
+ if(admin){const a=el('button',key?'Hide answers':'Show answers');a.onclick=()=>sheet(k,i,!key);app.append(a)}
+ const box=el('div',null,'box paper');box.append(el('p','Name: ______________    Date: __________'),el('h2',`${S[k].name} ${i+1}: ${title}`),el('p',teach));
+ qs.forEach((q,n)=>{const p=typeof q==='string'?q.split('|'):null,d=el('div',null,'q');d.append(el('b',`${n+1}. ${p?p[0]:q.q}`));
+  if(!p)d.append(el('p',key?'Answer: '+q.n:'Show your work:\n\nAnswer: ________'));
+  else if(p[1][0]==='='){const w=p[1].slice(1).split('/');d.append(el('p',key?'Answer: '+w.join(' → '):[...w].reverse().join('   •   ')+'\nWrite in order: ______________________________'))}
+  else d.append(el('p',[...p.slice(1)].sort().map(c=>(key&&c===p[1]?'● ':'○ ')+c).join('     ')));box.append(d)});app.append(box)}
+function worksheets(){theme('');app.replaceChildren();const pr=el('button','Print binder checklist');pr.onclick=()=>print();app.append(pr);
+ for(const k in S){const box=el('div',null,'box');box.append(el('h2',S[k].name+' checklist'));S[k].list.forEach((l,i)=>{const p=el('p',(done[idOf(k,i)]?'☑ ':'☐ ')+`${i+1}. ${l[0]} `);if(unlocked(k,i)){const b=el('button','Worksheet','noprint');b.onclick=()=>sheet(k,i);p.append(b)}box.append(p)});app.append(box)}}
+async function reset(k,i){const ids=S[k].list.map((l,n)=>idOf(k,n)).slice(i).filter(id=>done[id]||rows.some(p=>p.user_id===who&&p.lesson_id===id));
+ if(!confirm(`Reset lesson ${i+1} and every later ${S[k].name} lesson? Their saved scores will be erased.`))return;
+ const {data,error}=await db.from('progress').delete().eq('user_id',who).in('lesson_id',ids).select();
+ if(error||!data.length)return alert('Not reset: '+(error?error.message:'run the reset SQL in Supabase first.'));
+ rows=rows.filter(p=>!(p.user_id===who&&ids.includes(p.lesson_id)));progress();home()}
+function adminBar(){if(!admin)return;const s=el('select');students.forEach(p=>s.add(new Option(p.id===uid?'My own test lessons':p.first_name,p.id)));s.value=who;s.setAttribute('aria-label','Whose lessons');s.onchange=()=>{who=s.value;progress();home()};app.append(el('b','Viewing: '),s)}
 const idOf=(k,i)=>k==='math'?(i?'math-w'+i:'math-1-1'):({reading:'read',writing:'write',life:'life'})[k]+'-w'+(i+1);
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 const speak=t=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u)};
 function theme(k){const s=S[k];document.body.className=k||'';document.documentElement.style.setProperty('--c',s?.c||'#830d4a');document.documentElement.style.setProperty('--t',s?.t||'#fff');$('#title').textContent=s?.name||'My subjects';
  $('#fx').replaceChildren(...(s?[...s.fx,...s.fx]:[]).map((c,i)=>{const e=el('span',c,'fx');e.style.cssText=`left:${(i*97)%92}%;top:${15+(i*37)%70}%;animation-delay:-${i}s`;return e}))}
-function home(){const k=location.hash.slice(1),s=S[k];theme(s?k:'');app.replaceChildren();speechSynthesis.cancel();
+function home(){const k=location.hash.slice(1),s=S[k];if(k==='worksheets')return worksheets();theme(s?k:'');app.replaceChildren();speechSynthesis.cancel();adminBar();
  if(!s){for(const key in S){const x=S[key],n=x.list.filter((l,i)=>done[idOf(key,i)]).length,b=el('button',`${x.name} (${n} of ${x.list.length} done)`,'wide');b.style.cssText=`background:${x.c};color:${x.t||'#fff'};font-size:1.4rem;padding:1.3rem`;b.onclick=()=>location.hash=key;app.append(b)}return}
  const all=el('button','All subjects');all.onclick=()=>location.hash='';app.append(all);let open=true;
  if(k==='life'){const c=el('button','My chores for today','wide');c.onclick=()=>location.href='planner.html';app.append(c)}
- s.list.forEach((l,i)=>{const d=done[idOf(k,i)],b=el('button',`${d?'✓ Done':open?'Start':'Locked'}: ${i+1}. ${l[0]}`,'wide');b.disabled=!d&&!open;b.onclick=()=>k==='math'&&!i?location.href='lesson.html':lesson(k,i);app.append(b);open=!!d})}
+ if(admin){s.list.forEach((l,i)=>{const d=done[idOf(k,i)],box=el('div',null,'box');box.append(el('b',`${i+1}. ${l[0]}`),el('p',d?`Done ${new Date(d.completed_at).toLocaleDateString()}: ${d.score} of ${d.total}`:'Not done yet'));
+   const v=el('button','View lesson and answers');v.onclick=()=>sheet(k,i,true);const w=el('button','Worksheet');w.onclick=()=>sheet(k,i);box.append(v,w);
+   if(rows.some(p=>p.user_id===who&&p.lesson_id===idOf(k,i))){const r=el('button','Reset from here');r.onclick=()=>reset(k,i);box.append(r)}app.append(box)});return}
+ s.list.forEach((l,i)=>{const d=done[idOf(k,i)],b=el('button',`${d?'✓ Done':open?'Start':'Locked'}: ${i+1}. ${l[0]}`,'wide');b.disabled=!d&&!open;b.onclick=()=>k==='math'&&!i?location.href='lesson.html':lesson(k,i);app.append(b);if(open){const w=el('button','Print worksheet');w.onclick=()=>sheet(k,i);app.append(w)}open=!!d})}
 function lesson(k,i){const [title,teach,...qs]=S[k].list[i];let at=0,first=0,missed=false;
  function show(){app.replaceChildren();const back=el('button','Back to the list');back.onclick=home;const box=el('div',null,'box pop'),msg=el('p');msg.setAttribute('role','status');
   const raw=qs[at],parts=typeof raw==='string'?raw.split('|'):null,text=parts?parts[0]:raw.q,read=el('button','Read to me');read.onclick=()=>speak(teach+' '+text);
@@ -76,11 +98,13 @@ function lesson(k,i){const [title,teach,...qs]=S[k].list[i];let at=0,first=0,mis
  async function finish(){const id=idOf(k,i);app.replaceChildren(el('p','Saving…'));
   if(!done[id]){const now=new Date().toISOString();const {error}=await db.from('progress').upsert({user_id:uid,lesson_id:id,state:{},score:first,total:qs.length,completed_at:now,updated_at:now},{onConflict:'user_id,lesson_id'});
    if(error){const r=el('button','Try saving again');r.onclick=finish;app.replaceChildren(el('p','Not saved: '+error.message),r);return}
-   done[id]=true;await db.rpc('pca_claim_lesson_rewards')}
+   done[id]={completed_at:now,score:first,total:qs.length};rows.push({user_id:uid,lesson_id:id,...done[id]});await db.rpc('pca_claim_lesson_rewards')}
   const b=el('button','Keep going');b.onclick=home;const box=el('div',null,'box pop');box.append(el('h2','Lesson complete!'),el('p',`${first} of ${qs.length} right on the first try.`),b);app.replaceChildren(box)}
  show()}
 async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return location.href='/';uid=session.user.id;
- const {data,error}=await db.from('progress').select('lesson_id,completed_at').eq('user_id',uid);if(error)return app.textContent='Could not load: '+error.message;
- data.forEach(p=>{if(p.completed_at)done[p.lesson_id]=true});addEventListener('hashchange',home);home()}
+ who=uid;const {data:me}=await db.from('profiles').select('role,status').eq('id',uid).single();if(me?.status!=='approved')return location.href='/';admin=me.role==='admin';
+ const q=db.from('progress').select('*'),{data,error}=await(admin?q:q.eq('user_id',uid));if(error)return app.textContent='Could not load: '+error.message;rows=data;
+ if(admin){const {data:p}=await db.from('profiles').select('id,first_name,role');students=p.filter(x=>x.role==='student').concat(p.filter(x=>x.id===uid));who=students[0].id}
+ progress();addEventListener('hashchange',home);home()}
 start();
-</script></body></html>
+</script><script src="nav.js"></script></body></html>

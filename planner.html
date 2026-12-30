@@ -11,7 +11,7 @@ const db=supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co","sb_pu
 const $=s=>document.querySelector(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},btn=(t,f,c)=>{const b=el('button',t,c);b.onclick=f;return b};
 const CLASSES=['Math','Reading','Writing & Spelling','Life Skills'],COL={Math:'#24743f',Reading:'#1c5fb8','Writing & Spelling':'#f2c200','Life Skills':'#d65f0e',Plan:'#830d4a'},WEEK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const iso=d=>d.toLocaleDateString('en-CA'),today=iso(new Date());
-let me,admin,data={},tab='Calendar',who='',month=new Date(),day=today,editing=null,msg='';
+let me,admin,data={},tab=decodeURIComponent(location.hash.slice(1))||'Calendar',who='',month=new Date(),day=today,editing=null,msg='';
 /* editable lists: [field, label, type] */
 const FORMS={
  Chores:['pca_chores',[['student_id','Student','student'],['title','Chore','text'],['days','Repeats on','days'],['on_date','Or one date only','date']]],
@@ -64,6 +64,6 @@ function draw(){const app=$('#app');app.replaceChildren();const nav=el('div');
  if(tab==='Planner'){app.append(el('h2','This week'));const n=new Date();for(let i=0;i<7;i++){const d=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()+i));app.append(dayBox(d))}}
  if(admin)form(app,tab);else data.pca_grades.forEach(g=>app.append(el('p',`${g.class}: ${g.title}, ${g.score} of ${g.total}`,'box')))}
 async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return location.href='/';
- const {data:p}=await db.from('profiles').select('*').eq('id',session.user.id).single();if(!p||p.status!=='approved')return location.href='/';me=p;admin=p.role==='admin';if(!admin)who=p.id;load()}
+ const {data:p}=await db.from('profiles').select('*').eq('id',session.user.id).single();if(!p||p.status!=='approved')return location.href='/';me=p;admin=p.role==='admin';if(!(admin?['Calendar',...Object.keys(FORMS)]:['Calendar','Grade book']).includes(tab))tab='Calendar';addEventListener('hashchange',()=>{tab=decodeURIComponent(location.hash.slice(1));editing=null;draw()});if(!admin)who=p.id;load()}
 start();
-</script></body></html>
+</script><script src="nav.js"></script></body></html>
