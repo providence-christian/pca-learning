@@ -14,3 +14,4 @@ const D=[
 ['1 Timothy 4:12','Let no man despise your youth; but be an example to those who believe in word, in your way of life, in love, in spirit, in faith, and in purity.','You are not too young to set an example.','Where can you set an example this week?'],
 ['Romans 12:21','Don’t be overcome by evil, but overcome evil with good.','We can answer unkindness with something better.','What good response could you give to something unfair?'],
 ['John 3:16','For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life.','This verse sums up the good news of God’s love.','What does this verse tell you about God?']];
+const VERSE=day=>D[Math.floor(Date.parse(day)/864e5)%D.length];

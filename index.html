@@ -50,6 +50,8 @@ summary{cursor:pointer;font-weight:600;color:#1c487f;padding:.4rem 0}
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="verses.js"></script>
+<script src="home.js"></script>
 <script>
 const db = supabase.createClient("https://hqrxvahpojzvvkfrswij.supabase.co", "sb_publishable_gtV8MUuwhRPMt_K0QxZRPw_cCjI-yc6");
 const h = React.createElement, { useState, useEffect } = React;
@@ -311,21 +313,6 @@ function Admin() {
       s.status !== "blocked" && h("button", { className: "alt", onClick: () => set(s.id, "blocked") }, "Block"))));
 }
 
-function Student({ me }) {
-  const [lessons, setLessons] = useState(null), [msg, setMsg] = useState(""), [mine, setMine] = useState(null), [earned, setEarned] = useState("");
-  useEffect(() => {
-    db.rpc("pca_claim_lesson_rewards").then(({ data }) => data > 0 && setEarned(`You earned ${data * 10} coins and ${data * 20} XP for finishing lessons!`));
-  }, []);
-  useEffect(() => {
-    db.from("progress").select("*").eq("user_id", me.id).then(({ data, error }) => error ? setMsg(error.message) : setMine(data));
-  }, []);
-  useEffect(() => {
-    db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
-  }, []);
-  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h("p", null, h("a", { className: "btn", href: "room.html" }, "Enter Quill's Room")), earned && box(earned), h("h2", null, "My subjects"), [["math", "Math", "#24743f"], ["reading", "Reading", "#1c5fb8"], ["writing", "Writing & Spelling", "#f2c200"], ["life", "Life Skills", "#d65f0e"]]
-    .map(([k, n, c]) => h("a", { key: k, className: "btn", href: "subjects.html#" + k, style: { display: "block", textAlign: "center", background: c, borderColor: c, color: k === "writing" ? "#070b0f" : "#fff", fontSize: "1.3rem" } }, n)), h(Week, { me }));
-}
-
 function App() {
   const [user, setUser] = useState(undefined), [me, setMe] = useState(null), [msg, setMsg] = useState("");
   async function load(id) {
@@ -339,16 +326,14 @@ function App() {
   useEffect(() => { setMe(null); if (user) load(user); }, [user]);
   if (user === undefined) return "Loading…";
   if (!user) return h(SignIn);
+  if (me && me.status === "approved") return h(Home, { me });
   return h("div", null,
     h("button", { className: "alt", onClick: () => db.auth.signOut() }, "Sign out"),
     msg && box(msg),
-    me && me.status === "approved" && h("a", { className: "btn", href: "devotion.html", style: { display: "block", textAlign: "center", fontSize: "1.3rem" } }, me.role === "admin" ? "Daily devotion and answers" : "Start here: today’s devotion (5 coins)"),
-    me && me.status === "approved" && h("a", { className: "btn", href: "planner.html" }, me.role === "admin" ? "Calendar, planner and grade book" : "My calendar and chores"),
-    me && (me.status !== "approved"
-      ? box(h("h2", null, me.status === "blocked" ? "This account is blocked" : "Waiting for approval"),
-          h("p", null, "Please ask your administrator."),
-          h("button", { onClick: () => load(user) }, "Check again"))
-      : me.role === "admin" ? h("div", null, h(Admin), h(Curriculum)) : h(Student, { me })));
+    me && box(h("h2", null, me.status === "blocked" ? "This account is blocked" : "Waiting for approval"),
+      h("p", null, "Please ask your administrator."),
+      h("button", { onClick: () => load(user) }, "Check again")));
 }
+
 ReactDOM.createRoot(document.getElementById("app")).render(h(App));
-</script><script src="nav.js"></script></body></html>
+</script></body></html>

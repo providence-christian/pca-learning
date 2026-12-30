@@ -9,7 +9,7 @@ const CSS=`main:has(.dash){max-width:70rem;padding-top:.5rem}.dash{font-family:"
 .card h2{color:#faf5f3;margin:0 0 .6rem;text-transform:uppercase;font-family:inherit;font-weight:900}.wide2{grid-column:span 2;text-align:left}@media(max-width:44rem){.wide2{grid-column:span 1}}
 .cross{position:absolute;right:-2rem;bottom:-3rem;width:12rem;opacity:.3;animation:glow 3s ease-in-out infinite alternate}
 .tile{display:block;border-radius:.8rem;padding:.55rem;margin:.5rem 0;background:#faf5f3;color:#830d4a;font-weight:900;font-size:1.25rem;text-decoration:none;text-align:center;position:relative}.tile:hover,.tile:focus{animation:wig .4s}
-.owlbtn svg{width:9rem;animation:float 3s ease-in-out infinite;cursor:pointer}.card button{background:#faf5f3;color:#830d4a;border-color:#faf5f3}
+.owlbtn svg{width:9rem;background:#1c487f;border-radius:1rem;padding:.4rem;animation:float 3s ease-in-out infinite;cursor:pointer}.card button{background:#faf5f3;color:#830d4a;border-color:#faf5f3}
 .week{border:4px solid #830d4a;border-radius:.8rem;padding:.6rem;text-align:center;font-weight:900;color:#830d4a;background:#faf5f3}
 .chat{position:fixed;right:1rem;bottom:1rem;width:min(22rem,92vw);background:#fff;border:4px solid #830d4a;border-radius:1rem;padding:.8rem;z-index:20;animation:in .3s}.chat div{max-height:14rem;overflow:auto}
 @keyframes in{from{opacity:0;transform:translateY(30px) scale(.95)}}@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}@keyframes glow{to{opacity:.55;transform:scale(1.08)}}@keyframes wig{25%{transform:rotate(-2deg) scale(1.04)}75%{transform:rotate(2deg)}}`;

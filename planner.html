@@ -23,13 +23,14 @@ const FORMS={
  Students:['profiles',[['first_name','First name','text'],['last_initial','Last initial','text'],['status','Status','status']]]};
 const name=id=>data.profiles.find(p=>p.id===id)?.first_name||'Just me';
 const mine=r=>!who||r.student_id===undefined||r.student_id===who;
-async function load(){const names=['profiles','assignments','progress','pca_chores','pca_chore_done','pca_events','pca_grades','pca_devotions'];
+async function load(){const names=['profiles','assignments','progress','pca_chores','pca_chore_done','pca_events','pca_grades','pca_devotions','pca_lesson_rules'];
  const res=await Promise.all(names.map(n=>db.from(n).select('*')));const bad=res.find(r=>r.error);if(bad){msg='Could not load: '+bad.error.message}names.forEach((n,i)=>data[n]=res[i].data||[]);draw()}
 async function run(q){const {error}=await q;msg=error?'Not saved: '+error.message:'Saved.';if(!error)editing=null;await load()}
 function onDay(d){const w=WEEK[new Date(d+'T12:00').getDay()],out=[];
  data.pca_chores.filter(mine).filter(c=>c.on_date?c.on_date===d:(c.days||'').includes(w)).forEach(c=>out.push({type:'Life Skills',text:'Chore: '+c.title,chore:c.id,sid:c.student_id,done:data.pca_chore_done.some(x=>x.chore_id===c.id&&x.day===d)}));
  data.assignments.filter(mine).filter(a=>a.due===d).forEach(a=>out.push({type:a.class,text:`${a.class}: ${a.title}`,sid:a.student_id,done:!!a.done_at}));
- data.pca_events.filter(e=>e.day===d&&(!who||!e.student_id||e.student_id===who)).forEach(e=>out.push({type:'Plan',text:e.title+(e.notes?'. '+e.notes:''),sid:e.student_id,done:e.done}));return out}
+ data.pca_events.filter(e=>e.day===d&&(!who||!e.student_id||e.student_id===who)).forEach(e=>out.push({type:'Plan',text:e.title+(e.notes?'. '+e.notes:''),sid:e.student_id,done:e.done}));
+ data.pca_lesson_rules.filter(mine).filter(r=>r.due===d).forEach(r=>{const [p,n]=r.lesson_id.split('-w'),type={math:'Math',read:'Reading',write:'Writing & Spelling',life:'Life Skills'}[p];if(type)out.push({type,text:`${type} lesson ${p==='math'?+n+1:n}`,sid:r.student_id,done:data.progress.some(x=>x.user_id===r.student_id&&x.lesson_id===r.lesson_id&&x.completed_at)})});return out}
 function dayBox(d){const box=el('div',null,'box');box.append(el('h3',new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})));const list=onDay(d);if(!list.length)box.append(el('p','Nothing planned.'));
  list.forEach(x=>{const p=el('p',(x.done?'✓ ':'')+x.text+(admin&&x.sid?` (${name(x.sid)})`:''));p.style.borderLeft='8px solid '+COL[x.type];p.style.paddingLeft='.5rem';
   if(x.chore&&d<=today)p.append(' ',btn(x.done?'Undo':'I did it',()=>run(x.done?db.from('pca_chore_done').delete().eq('chore_id',x.chore).eq('day',d):db.from('pca_chore_done').insert({chore_id:x.chore,day:d}))));box.append(p)});return box}
