@@ -295,7 +295,7 @@ function Student({ me }) {
   useEffect(() => {
     db.from("lessons").select("*").order("position").then(({ data, error }) => error ? setMsg(error.message) : setLessons(data));
   }, []);
-  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h(Week, { me }), h("h2", null, "My lessons"), msg && h("p", null, msg),
+  return h("div", null, hero(`Welcome, ${me.first_name}`, "Tap me for a tip!"), h("p", null, h("a", { className: "btn", href: "room.html" }, "Enter Quill's Room")), h(Week, { me }), h("h2", null, "My lessons"), msg && h("p", null, msg),
     (lessons || []).map(l => box(h("h2", { key: l.id }, l.title),
       mine && stars(mine.find(p => p.lesson_id === l.id)),
       mine && h("p", null, result(mine.find(p => p.lesson_id === l.id))),
