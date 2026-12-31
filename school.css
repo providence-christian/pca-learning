@@ -1,0 +1,26 @@
+/* PCA school look for the inner pages */
+@media screen{
+.crestbar{background:#830d4a;color:#faf5f3;border-bottom:5px solid #ecb765;display:flex;gap:.8rem;align-items:center;padding:.5rem 1rem;position:relative;overflow:hidden}
+.crestbar img{height:3.6rem}.crestbar b{font:900 1.25rem/1.2 "Libre Franklin",system-ui,sans-serif;display:block}.crestbar small{color:#ecb765;font-weight:700;letter-spacing:.04em}
+.crestbar .flyer{position:absolute;width:2.6rem;left:-4rem;top:.5rem;animation:fly 18s linear infinite}
+@keyframes fly{0%{left:-4rem;transform:translateY(0) rotate(8deg)}25%{transform:translateY(12px) rotate(-6deg)}50%{left:105%;transform:translateY(0)}100%{left:105%}}
+nav.tabs{background:#1c487f;display:flex;flex-wrap:wrap;gap:.3rem;padding:.4rem .6rem;justify-content:center;position:sticky;top:0;z-index:30}
+nav.tabs a{color:#faf5f3;text-decoration:none;font:700 .95rem system-ui,sans-serif;padding:.45rem .8rem;border-radius:2rem;transition:transform .15s,background .15s}
+nav.tabs a:hover,nav.tabs a.here{background:#ecb765;color:#1c487f;transform:translateY(-2px)}
+body>header a{display:none!important}body>header{justify-content:center!important;padding:.4rem 1rem!important;box-shadow:none!important}
+.box{animation:rise2 .45s backwards;transition:transform .2s,box-shadow .2s}.box:hover{transform:translateY(-3px)}
+button{transition:transform .12s,filter .12s}button:not(:disabled):hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.08)}button:active{transform:translateY(2px)}
+button.wide{animation:rise2 .4s backwards}button.wide:nth-of-type(2n){animation-delay:.08s}button.wide:nth-of-type(3n){animation-delay:.16s}
+@keyframes rise2{from{opacity:0;transform:translateY(18px)}}
+.path{display:flex;list-style:none;padding:0;gap:.3rem}.path li{flex:1;text-align:center;padding:.35rem .1rem;border-radius:2rem;background:#fff;border:3px solid var(--c,#830d4a);font-weight:700;font-size:.85rem}.path .was{background:var(--c,#830d4a);color:var(--t,#fff)}.path .now{animation:beat 1.2s ease-in-out infinite;background:#ecb765}
+@keyframes beat{50%{transform:scale(1.08)}}
+blockquote,.passage,.answer{background:#fff8e1;border-left:6px solid #ecb765;border-radius:.6rem;margin:.6rem 0;padding:.8rem}
+.box textarea{width:100%;box-sizing:border-box;font:inherit;border:3px solid var(--c,#830d4a);border-radius:.8rem;padding:.7rem;background:repeating-linear-gradient(#fff 0 1.55em,#cfe0f5 1.55em 1.6em);line-height:1.6em;background-attachment:local}
+.gbtn{display:inline-block;background:#1a73e8;color:#fff;padding:.5rem 1rem;border-radius:.6rem;text-decoration:none;font-weight:700;margin:.3rem 0}
+.tools{display:flex;flex-wrap:wrap;border-top:2px dashed #ccc;margin-top:.5rem;padding-top:.3rem}.tools button{font-size:.85rem;padding:.35rem .7rem}.gone{opacity:.6}
+body.admin{background:#eef1f6!important;font-family:system-ui,sans-serif!important}body.admin .crestbar{background:#14213d}body.admin nav.tabs{background:#27364f}body.admin .flyer,body.admin .fx{display:none}
+body.admin .box{border-radius:.5rem;border-width:1px 1px 1px 6px;box-shadow:0 1px 4px #0002}
+.confetti{position:fixed;top:-2rem;width:.7rem;height:1rem;z-index:99;pointer-events:none;animation:drop 2.6s ease-in forwards}@keyframes drop{to{transform:translateY(110vh) rotate(720deg)}}
+}
+@media print{.crestbar,nav.tabs{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

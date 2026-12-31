@@ -89,14 +89,14 @@ function planner(k){const box=el('div',null,'box'),d=el('input'),days=el('select
 function controls(k,i,box){const id=idOf(k,i),r=rule(id),m=el('select'),d=el('input');[['','Unlock in order'],['locked','Locked'],['open','Open now']].forEach(([v,t])=>m.add(new Option(t,v)));m.value=r.mode||'';m.setAttribute('aria-label','Lock setting');d.type='date';d.value=r.due||'';d.style.width='auto';d.setAttribute('aria-label','Do on date');
  m.onchange=()=>setRules([{lesson_id:id,mode:m.value||null}]);d.onchange=()=>setRules([{lesson_id:id,due:d.value||null}]);box.append(el('br'),m,' Do on ',d)}
 function progress(){done={};rows.filter(p=>p.user_id===who&&p.completed_at).forEach(p=>done[p.lesson_id]=p)}
-function sheet(k,i,key){theme(k);$('#fx').replaceChildren();const [title,teach,...qs]=S[k].list[i];app.replaceChildren();
+function sheet(k,i,key){theme(k);$('#fx').replaceChildren();const [title,teach,...qs]=S[k].list[i],c=content(k,i);app.replaceChildren();
  const back=el('button','Back');back.onclick=home;const pr=el('button','Print or save as PDF');pr.onclick=()=>print();app.append(back,pr);
  if(admin){const a=el('button',key?'Hide answers':'Show answers');a.onclick=()=>sheet(k,i,!key);app.append(a)}
- const box=el('div',null,'box paper');box.append(el('p','Name: ______________    Date: __________'),el('h2',`${S[k].name} ${i+1}: ${title}`),el('p',teach));
+ const box=el('div',null,'box paper');box.append(el('p','Name: ______________    Date: __________'),el('h2',`${S[k].name} ${i+1}: ${title}`),...c.learn.map(t=>el('p',t)),el('p',teach));
  qs.forEach((q,n)=>{const p=typeof q==='string'?q.split('|'):null,d=el('div',null,'q');d.append(el('b',`${n+1}. ${p?p[0]:q.q}`));
   if(!p)d.append(el('p',key?'Answer: '+q.n:'Show your work:\n\nAnswer: ________'));
   else if(p[1][0]==='='){const w=p[1].slice(1).split('/');d.append(el('p',key?'Answer: '+w.join(' → '):[...w].reverse().join('   •   ')+'\nWrite in order: ______________________________'))}
-  else d.append(el('p',[...p.slice(1)].sort().map(c=>(key&&c===p[1]?'● ':'○ ')+c).join('     ')));box.append(d)});app.append(box)}
+  else d.append(el('p',[...p.slice(1)].sort().map(c=>(key&&c===p[1]?'● ':'○ ')+c).join('     ')));box.append(d)});box.append(el('h3','Writing'),el('p',c.prompt),el('p','_______________________________________________\n\n'.repeat(6)),el('h3','Hands-on'),el('p','☐ '+c.task));app.append(box)}
 function worksheets(){theme('');app.replaceChildren();const pr=el('button','Print binder checklist');pr.onclick=()=>print();app.append(pr);
  for(const k in S){const box=el('div',null,'box');box.append(el('h2',S[k].name+' checklist'));S[k].list.forEach((l,i)=>{const p=el('p',(done[idOf(k,i)]?'☑ ':'☐ ')+`${i+1}. ${l[0]} `);if(unlocked(k,i)){const b=el('button','Worksheet','noprint');b.onclick=()=>sheet(k,i);p.append(b)}box.append(p)});app.append(box)}}
 async function reset(k,i,one){const ids=S[k].list.map((l,n)=>idOf(k,n)).slice(i,one?i+1:undefined).filter(id=>done[id]||rows.some(p=>p.user_id===who&&p.lesson_id===id));
@@ -105,7 +105,29 @@ async function reset(k,i,one){const ids=S[k].list.map((l,n)=>idOf(k,n)).slice(i,
  if(error||!data.length)return alert('Not reset: '+(error?error.message:'run the reset SQL in Supabase first.'));
  rows=rows.filter(p=>!(p.user_id===who&&ids.includes(p.lesson_id)));progress();home()}
 function adminBar(){if(!admin)return;const s=el('select');students.forEach(p=>s.add(new Option(p.id===uid?'My own test lessons':p.first_name,p.id)));s.value=who;s.setAttribute('aria-label','Whose lessons');s.onchange=()=>{who=s.value;progress();home()};app.append(el('b','Viewing: '),s)}
-const idOf=(k,i)=>k==='math'?(i?'math-w'+i:'math-1-1'):({reading:'read',writing:'write',life:'life'})[k]+'-w'+(i+1);
+const baseId=(k,i)=>k==='math'?(i?'math-w'+i:'math-1-1'):({reading:'read',writing:'write',life:'life'})[k]+'-w'+(i+1);
+const idOf=(k,i)=>S[k].list[i].id;
+let edits=[],showHidden=false;
+const speakable=()=>'speechSynthesis' in window;
+function curriculum(){for(const k in S){const x=S[k];x.base=x.base||x.list;
+ const list=x.base.map((l,i)=>{const id=baseId(k,i),e=edits.find(r=>r.lesson_id===id)||{},n=[e.title||l[0],l[1],...l.slice(2)];n.id=id;n.e=e;n.sort=e.sort??i;return n});
+ edits.filter(e=>e.custom&&e.subject===k).forEach(e=>{const n=[e.title,''];n.id=e.lesson_id;n.e=e;n.sort=e.sort??9999;list.push(n)});
+ x.all=list.sort((a,b)=>a.sort-b.sort);x.list=x.all.filter(l=>!l.e.hidden)}}
+function content(k,i){const l=S[k].list[i],e=l.e,g=window.GUIDE(k,l[0]);return{learn:e.custom?String(e.teach||'').split('\n').filter(Boolean):[...g.learn,...(e.teach?['From your teacher: '+e.teach]:[])],intro:l[1],example:e.custom?'':g.example,prompt:e.prompt||g.prompt,task:e.task||g.task}}
+async function saveEdits(list){const {error}=await db.from('pca_curriculum').upsert(list,{onConflict:'lesson_id'});if(error)return alert('Not saved: '+error.message);await loadEdits();home()}
+async function loadEdits(){const r=await db.from('pca_curriculum').select('*');edits=r.data||[];curriculum()}
+function move(k,i,to){const l=S[k].list.slice(),[x]=l.splice(i,1);l.splice(to,0,x);const hidden=S[k].all.filter(n=>n.e.hidden);saveEdits([...l,...hidden].map((n,p)=>({lesson_id:n.id,subject:k,sort:p})))}
+function editLesson(k,l){const id=l?l.id:({math:'math',reading:'read',writing:'write',life:'life'})[k]+'-c'+Date.now(),e=l?l.e:{},f=el('div',null,'box pop'),field=(label,val,area)=>{const w=el('label',label),i=el(area?'textarea':'input');i.value=val||'';if(area)i.rows=4;i.style.cssText='display:block;width:100%';w.append(i);f.append(w);return i};
+ f.append(el('h2',l?'Edit lesson':'New lesson'));const t=field('Title',l&&l[0]),teach=field(l&&!e.custom?'Extra note to add to the reading':'What he should read',e.teach,true),prompt=field('Writing assignment (leave blank for the usual one)',e.prompt,true),task=field('Hands-on task (leave blank for the usual one)',e.task,true);
+ const save=el('button','Save lesson');save.onclick=async()=>{if(!t.value.trim())return alert('Please add a title.');save.disabled=true;
+  if(!l){const r=await db.from('lessons').insert({id,title:t.value.trim(),position:1000,published:true});if(r.error){save.disabled=false;return alert('Not saved: '+r.error.message)}}
+  saveEdits([{lesson_id:id,subject:k,title:t.value.trim(),teach:teach.value.trim()||null,prompt:prompt.value.trim()||null,task:task.value.trim()||null,custom:!l||!!e.custom}])};
+ const no=el('button','Cancel');no.onclick=home;f.append(save,no);app.replaceChildren(f);scrollTo(0,0)}
+async function removeLesson(k,l){if(!confirm(`Delete “${l[0]}” from the list?${l.e.custom?' This cannot be undone.':' You can restore it later.'}`))return;
+ if(l.e.custom){const a=await db.from('lessons').delete().eq('id',l.id),b=await db.from('pca_curriculum').delete().eq('lesson_id',l.id);if(a.error||b.error)return alert((a.error||b.error).message);await loadEdits();return home()}
+ saveEdits([{lesson_id:l.id,subject:k,hidden:true}])}
+function manage(k,i,box){const l=S[k].list[i],n=S[k].list.length,row=el('div',null,'tools'),b=(t,f,off)=>{const x=el('button',t);x.onclick=f;x.disabled=!!off;row.append(x)};
+ b('Edit',()=>editLesson(k,l));b('Delete',()=>removeLesson(k,l));b('Do first',()=>move(k,i,0),!i);b('▲ Up',()=>move(k,i,i-1),!i);b('▼ Down',()=>move(k,i,i+1),i===n-1);box.append(row)}
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 const speak=t=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u)};
 function theme(k){const s=S[k];document.body.className=k||'';document.documentElement.style.setProperty('--c',s?.c||'#830d4a');document.documentElement.style.setProperty('--t',s?.t||'#fff');$('#title').textContent=s?.name||'My subjects';
@@ -114,32 +136,55 @@ function home(){const k=location.hash.slice(1),s=S[k];if(k==='worksheets')return
  if(!s){for(const key in S){const x=S[key],n=x.list.filter((l,i)=>done[idOf(key,i)]).length,b=el('button',`${x.name} (${n} of ${x.list.length} done)`,'wide');b.style.cssText=`background:${x.c};color:${x.t||'#fff'};font-size:1.4rem;padding:1.3rem`;b.onclick=()=>location.hash=key;app.append(b)}return}
  const all=el('button','All subjects');all.onclick=()=>location.hash='';app.append(all);let open=true;
  if(k==='life'){const c=el('button','My chores for today','wide');c.onclick=()=>location.href='planner.html';app.append(c)}
- if(admin){app.append(planner(k));s.list.forEach((l,i)=>{const d=done[idOf(k,i)],box=el('div',null,'box');box.append(el('b',`${i+1}. ${l[0]}`),el('p',d?`Done ${new Date(d.completed_at).toLocaleDateString()}: ${d.score} of ${d.total}`:'Not done yet'));
-   const v=el('button','View lesson and answers');v.onclick=()=>sheet(k,i,true);const w=el('button','Worksheet');w.onclick=()=>sheet(k,i);box.append(v,w);controls(k,i,box);
+ if(admin){const nb=el('button','+ Add a lesson','wide');nb.onclick=()=>editLesson(k);app.append(nb,planner(k));S[k].all.filter(l=>l.e.hidden).forEach(l=>{const d=el('div',null,'box gone');d.append(el('span','Deleted: '+l[0]+' '));const r=el('button','Restore');r.onclick=()=>saveEdits([{lesson_id:l.id,subject:k,hidden:false}]);d.append(r);app.append(d)});S[k].list.forEach((l,i)=>{const d=done[idOf(k,i)],box=el('div',null,'box');box.append(el('b',`${i+1}. ${l[0]}`),el('p',d?`Done ${new Date(d.completed_at).toLocaleDateString()}: ${d.score} of ${d.total}`:'Not done yet'));
+   const v=el('button','View lesson and answers');v.onclick=()=>sheet(k,i,true);const w=el('button','Worksheet');w.onclick=()=>sheet(k,i);box.append(v,w);controls(k,i,box);manage(k,i,box);const st=rows.find(p=>p.user_id===who&&p.lesson_id===idOf(k,i))?.state;if(st?.writing){box.append(el('p','His writing: '+st.writing,'answer'));if(/^https:\/\/docs\.google\.com\//.test(st.doc||'')){const a=el('a','Open his Google Doc');a.href=st.doc;a.target='_blank';a.rel='noopener';box.append(a)}}
    if(rows.some(p=>p.user_id===who&&p.lesson_id===idOf(k,i))){const r=el('button','Reset from here');r.onclick=()=>reset(k,i);const o=el('button','Reopen this one');o.onclick=()=>reset(k,i,true);box.append(o,r)}app.append(box)});return}
- s.list.forEach((l,i)=>{const d=done[idOf(k,i)],open=canDo(k,i),due=rule(idOf(k,i)).due,b=el('button',`${d?'✓ Done':open?'Start':'Locked'}: ${i+1}. ${l[0]}${!d&&due?' ('+due+')':''}`,'wide');b.disabled=!open;b.onclick=()=>k==='math'&&!i?location.href='lesson.html':lesson(k,i);app.append(b);if(open){const w=el('button','Print worksheet');w.onclick=()=>sheet(k,i);app.append(w)}})}
-function lesson(k,i){const [title,teach,...qs]=S[k].list[i];let at=0,first=0,missed=false;
- function show(){app.replaceChildren();const back=el('button','Back to the list');back.onclick=home;const box=el('div',null,'box pop'),msg=el('p');msg.setAttribute('role','status');
-  const raw=qs[at],parts=typeof raw==='string'?raw.split('|'):null,text=parts?parts[0]:raw.q,read=el('button','Read to me');read.onclick=()=>speak(teach+' '+text);
-  box.append(el('h2',title),el('p',teach),read,el('h3',`${at+1} of ${qs.length}: ${text}`));app.append(back,box);
-  const right=()=>{if(!missed)first++;msg.textContent='Correct! Nice work.';box.querySelectorAll('button,input').forEach(x=>x.disabled=true);const n=el('button',at+1<qs.length?'Next':'Finish');n.onclick=()=>{at++;missed=false;at<qs.length?show():finish()};box.append(n)};
+ s.list.forEach((l,i)=>{const d=done[idOf(k,i)],open=canDo(k,i),due=rule(idOf(k,i)).due,b=el('button',`${d?'✓ Done':open?'Start':'Locked'}: ${i+1}. ${l[0]}${!d&&due?' ('+due+')':''}`,'wide');b.disabled=!open;b.onclick=()=>lesson(k,i);app.append(b);if(open){const w=el('button','Print worksheet');w.onclick=()=>sheet(k,i);app.append(w)}})}
+function lesson(k,i){const [title,teach,...qs]=S[k].list[i],c=content(k,i),id=idOf(k,i),key=`pca-draft-${uid}-${id}`;
+ let d={step:0,at:0,first:0,writing:'',doc:'',read:0,task:false};try{d={...d,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+ const keep=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}};
+ const steps=['Read','Example','Practice','Write','Do it'].filter(x=>!(x==='Example'&&!c.example)&&!(x==='Practice'&&!qs.length));
+ d.step=Math.min(d.step,steps.length-1);d.at=Math.min(d.at,Math.max(qs.length-1,0));let missed=false,timer;
+ const go=()=>{d.step++;keep();d.step<steps.length?show():finish()};
+ function show(){clearInterval(timer);app.replaceChildren();speakable()&&speechSynthesis.cancel();
+  const back=el('button','Save and go back');back.onclick=()=>{clearInterval(timer);home()};
+  const path=el('ol',null,'path');steps.forEach((x,n)=>path.append(el('li',x,n<d.step?'was':n===d.step?'now':'')));
+  const box=el('div',null,'box pop'),name=steps[d.step];box.append(el('h2',title),el('h3',`Part ${d.step+1} of ${steps.length}: ${name}`));app.append(back,path,box);scrollTo(0,0);
+  const next=(label,ready)=>{const b=el('button',label,'wide');b.disabled=!ready;b.onclick=()=>{clearInterval(timer);go()};box.append(b);return b};
+  const reader=text=>{if(!speakable())return;const r=el('button','🔊 Read to me');r.onclick=()=>speak(text);box.append(r)};
+  if(name==='Read'){const all=[...c.learn,c.intro].filter(Boolean);all.forEach(t=>box.append(el('p',t)));reader(all.join(' '));
+   const words=all.join(' ').split(/\s+/).length,need=Math.min(90,Math.max(20,Math.round(words/3))),b=next('',d.read>=need),tick=()=>{b.textContent=d.read>=need?'I read it carefully. Next':`Keep reading… ${need-d.read}`;b.disabled=d.read<need};tick();
+   timer=setInterval(()=>{if(document.hidden)return;d.read++;keep();tick();if(d.read>=need)clearInterval(timer)},1000)}
+  else if(name==='Example'){box.append(el('p','Study this worked example. Copy it into your binder.'),el('blockquote',c.example));reader(c.example);next('I copied it. Next',true)}
+  else if(name==='Practice')practice(box);
+  else if(name==='Write'){box.append(el('p',c.prompt));const t=el('textarea'),n=el('p'),min=25;t.rows=8;t.value=d.writing;t.setAttribute('aria-label','Your writing');
+   const link=el('input');link.type='url';link.placeholder='Optional: paste your Google Doc link';link.value=d.doc;link.style.width='100%';link.setAttribute('aria-label','Google Doc link');link.oninput=()=>{d.doc=link.value.trim();keep()};
+   const gd=el('a','📄 Start a Google Doc','gbtn');gd.href='https://docs.google.com/document/create';gd.target='_blank';gd.rel='noopener';
+   box.append(t,n,gd,link);const b=next('Next',false),count=()=>{const w=d.writing.trim().split(/\s+/).filter(Boolean).length;n.textContent=`${w} words (write at least ${min})`;b.disabled=w<min};t.oninput=()=>{d.writing=t.value;keep();count()};count()}
+  else{box.append(el('p','Step away from the screen and do this:'),el('blockquote',c.task));const l=el('label'),ch=el('input');ch.type='checkbox';ch.checked=d.task;ch.style.width='auto';l.append(ch,' I did it');box.append(l);const b=next('Finish lesson',d.task);ch.onchange=()=>{d.task=ch.checked;b.disabled=!d.task;keep()}}}
+ function practice(box){const raw=qs[d.at],parts=typeof raw==='string'?raw.split('|'):null,text=parts?parts[0]:raw.q,msg=el('p');msg.setAttribute('role','status');
+  if(k==='reading'&&!/word power/i.test(title))box.append(el('p',teach,'passage'));
+  box.append(el('h3',`Question ${d.at+1} of ${qs.length}: ${text}`));
+  const right=()=>{if(!missed)d.first++;msg.textContent='Correct! Nice work.';box.querySelectorAll('button,input').forEach(x=>x.disabled=true);const n=el('button',d.at+1<qs.length?'Next question':'Next part');n.onclick=()=>{missed=false;if(d.at+1<qs.length){d.at++;keep();show()}else go()};box.append(n)};
   const wrong=()=>{missed=true;msg.textContent='Not yet. Try again!';box.classList.remove('shake','pop');void box.offsetWidth;box.classList.add('shake')};
-  if(!parts){if(raw.g&&raw.g[0]){const d=el('div',null,'dots');for(let a=0;a<raw.g[0];a++){const g=el('span');for(let b=0;b<raw.g[1];b++)g.append(el('i'));d.append(g)}box.append(d)}
-   const inp=el('input'),go=el('button','Check');inp.inputMode='numeric';inp.setAttribute('aria-label','Your answer');go.onclick=()=>inp.value.trim()!==''&&+inp.value===raw.n?right():wrong();inp.onkeydown=e=>e.key==='Enter'&&go.click();box.append(el('p'),inp,go)}
+  if(!parts){if(raw.g&&raw.g[0]){const g=el('div',null,'dots');for(let a=0;a<raw.g[0];a++){const s=el('span');for(let b=0;b<raw.g[1];b++)s.append(el('i'));g.append(s)}box.append(g)}
+   const inp=el('input'),ok=el('button','Check');inp.inputMode='numeric';inp.setAttribute('aria-label','Your answer');ok.onclick=()=>inp.value.trim()!==''&&+inp.value===raw.n?right():wrong();inp.onkeydown=e=>e.key==='Enter'&&ok.click();box.append(el('p'),inp,ok)}
   else if(parts[1][0]==='='){const want=parts[1].slice(1).split('/'),line=el('p','Tap in order: ');let n=0;box.append(line);shuffle(want).forEach(w=>{const b=el('button',w);b.onclick=()=>{if(w!==want[n])return wrong();n++;b.disabled=true;line.textContent+=w+(n<want.length?' → ':'');if(n===want.length)right()};box.append(b)})}
-  else shuffle(parts.slice(1)).forEach(c=>{const b=el('button',c,'wide');b.onclick=()=>c===parts[1]?right():wrong();box.append(b)});
+  else shuffle(parts.slice(1)).forEach(o=>{const b=el('button',o,'wide');b.onclick=()=>o===parts[1]?right():wrong();box.append(b)});
   box.append(msg)}
- async function finish(){const id=idOf(k,i);app.replaceChildren(el('p','Saving…'));
-  if(!done[id]){const now=new Date().toISOString();const {error}=await db.from('progress').upsert({user_id:uid,lesson_id:id,state:{},score:first,total:qs.length,completed_at:now,updated_at:now},{onConflict:'user_id,lesson_id'});
+ async function finish(){app.replaceChildren(el('p','Saving…'));
+  if(!done[id]){const now=new Date().toISOString(),row={user_id:uid,lesson_id:id,state:{writing:d.writing,doc:d.doc},score:d.first,total:qs.length,completed_at:now,updated_at:now};
+   const {error}=await db.from('progress').upsert(row,{onConflict:'user_id,lesson_id'});
    if(error){const r=el('button','Try saving again');r.onclick=finish;app.replaceChildren(el('p','Not saved: '+error.message),r);return}
-   done[id]={completed_at:now,score:first,total:qs.length};rows.push({user_id:uid,lesson_id:id,...done[id]});await db.rpc('pca_claim_lesson_rewards')}
-  const b=el('button','Keep going');b.onclick=home;const box=el('div',null,'box pop');box.append(el('h2','Lesson complete!'),el('p',`${first} of ${qs.length} right on the first try.`),b);app.replaceChildren(box)}
+   done[id]=row;rows.push(row);await db.rpc('pca_claim_lesson_rewards')}
+  try{localStorage.removeItem(key)}catch(e){}
+  const b=el('button','Keep going');b.onclick=home;const box=el('div',null,'box pop');box.append(el('h2','🎉 Lesson complete!'),el('p',qs.length?`${d.first} of ${qs.length} right on the first try.`:'Great work.'),b);app.replaceChildren(box);window.confetti&&confetti()}
  show()}
 async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return location.href='/';uid=session.user.id;
  who=uid;const {data:me}=await db.from('profiles').select('role,status').eq('id',uid).single();if(me?.status!=='approved')return location.href='/';admin=me.role==='admin';
  const q=db.from('progress').select('*'),{data,error}=await(admin?q:q.eq('user_id',uid));if(error)return app.textContent='Could not load: '+error.message;rows=data;
  const rl=await db.from('pca_lesson_rules').select('*');rules=rl.data||[];
  if(admin){const {data:p}=await db.from('profiles').select('id,first_name,role');students=p.filter(x=>x.role==='student').concat(p.filter(x=>x.id===uid));who=students[0].id}
- progress();addEventListener('hashchange',home);home()}
-start();
-</script><script src="nav.js"></script></body></html>
+ await loadEdits();progress();addEventListener('hashchange',home);home()}
+addEventListener('DOMContentLoaded',start);
+</script><script src="lessons.js"></script><script src="nav.js"></script></body></html>

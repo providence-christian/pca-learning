@@ -104,7 +104,8 @@ const dirty=()=>loaded&&JSON.stringify(roomState)!==saved;
 const say=t=>{$('#speech').textContent=t;$('#speech').classList.remove('hidden');clearTimeout(say.timer);say.timer=setTimeout(()=>$('#speech').classList.add('hidden'),4500)};
 const notice=t=>$('#notice').textContent=t;
 function stats(){if(!wallet)return;$('#coins').textContent=`Coins: ${wallet.coins}`;$('#xp').textContent=`XP: ${wallet.xp}`;$('#level').textContent=`Level: ${wallet.level}`}
-async function loadAll(){const [w,i,c,r,u]=await Promise.all([db.from('pca_wallets').select('*').eq('user_id',user).maybeSingle(),db.from('pca_inventory').select('item_id,purchased_at,is_equipped').eq('user_id',user),db.from('pca_shop_items').select('*').order('department').order('price'),db.from('pca_rooms').select('*').eq('is_active',true).order('sort_order'),db.from('pca_room_unlocks').select('room_id').eq('user_id',user)]);for(const x of [w,i,c,r,u])if(x.error)throw x.error;wallet=w.data||{coins:0,xp:0,level:1};owned=i.data||[];items=c.data||[];rooms=r.data||[];unlocks=u.data||[];const [ea,al]=await Promise.all([db.from('pca_student_achievements').select('achievement_id').eq('user_id',user),db.from('pca_achievements').select('*')]);earned=(ea.data||[]).map(e=>(al.data||[]).find(a=>a.id===e.achievement_id)).filter(Boolean);stats();await loadRoom();renderPanel();renderRooms()}
+let roomRules=[],blocks=[];
+async function loadAll(){await db.rpc('pca_claim_rooms');const [rr,bl]=await Promise.all([db.from('pca_room_rules').select('*'),db.from('pca_room_blocks').select('*').eq('user_id',user)]);roomRules=rr.data||[];blocks=(bl.data||[]).map(x=>x.room_id);const [w,i,c,r,u]=await Promise.all([db.from('pca_wallets').select('*').eq('user_id',user).maybeSingle(),db.from('pca_inventory').select('item_id,purchased_at,is_equipped').eq('user_id',user),db.from('pca_shop_items').select('*').order('department').order('price'),db.from('pca_rooms').select('*').eq('is_active',true).order('sort_order'),db.from('pca_room_unlocks').select('room_id').eq('user_id',user)]);for(const x of [w,i,c,r,u])if(x.error)throw x.error;wallet=w.data||{coins:0,xp:0,level:1};owned=i.data||[];items=c.data||[];rooms=r.data||[];unlocks=u.data||[];const [ea,al]=await Promise.all([db.from('pca_student_achievements').select('achievement_id').eq('user_id',user),db.from('pca_achievements').select('*')]);earned=(ea.data||[]).map(e=>(al.data||[]).find(a=>a.id===e.achievement_id)).filter(Boolean);stats();await loadRoom();renderPanel();renderRooms()}
 async function loadRoom(){stock();loaded=false;selected=null;roomState={items:[]};renderObjects();
  const {data,error}=await db.from('pca_room_saves').select('room_state,updated_at').eq('user_id',user).eq('room_key',roomId).maybeSingle();if(error)throw error;
  roomState=data?.room_state||{items:[]};if(!Array.isArray(roomState.items))roomState.items=[];stamp=data?.updated_at||null;saved=JSON.stringify(roomState);loaded=true;
@@ -184,9 +185,11 @@ function renderPanel(){
    const open=unlocks.some(x=>x.room_id===r.id);const card=document.createElement('div');card.className='item';card.style.marginBottom='.6rem';
    const name=document.createElement('strong');name.textContent=r.name;
    const desc=document.createElement('small');desc.textContent=r.description||'';
-   const state=document.createElement('small');state.textContent=open?'Unlocked':`Unlock cost: ${r.coin_cost} coins`;
-   const b=document.createElement('button');b.textContent=open?'Enter room':'Locked — ask your PCA administrator';b.disabled=!open;
-   b.onclick=()=>goRoom(r.id);
+   const need=(roomRules.find(x=>x.room_id===r.id)||{}).lessons_needed||0,shut=blocks.includes(r.id),buy=!open&&!shut&&r.coin_cost>0;
+   const state=document.createElement('small');state.textContent=open?'Unlocked':shut?'Locked by your teacher':[r.coin_cost>0?`${r.coin_cost} coins`:'',need>0?`free after ${need} finished lessons`:''].filter(Boolean).join(', or ')||'Ask your teacher';
+   const b=document.createElement('button');b.textContent=open?'Enter room':buy?`Buy for ${r.coin_cost} coins`:'Locked';b.disabled=!open&&!(buy&&wallet.coins>=r.coin_cost);
+   b.onclick=async()=>{if(open)return goRoom(r.id);if(!confirm(`Spend ${r.coin_cost} coins to unlock the ${r.name}?`))return;b.disabled=true;const {error}=await db.rpc('pca_buy_room',{p_room:r.id});if(error){notice(error.message);return}
+    const [w,u]=await Promise.all([db.from('pca_wallets').select('*').eq('user_id',user).maybeSingle(),db.from('pca_room_unlocks').select('room_id').eq('user_id',user)]);wallet=w.data||wallet;unlocks=u.data||unlocks;stats();renderRooms();renderPanel();say('A brand new room! Hoo-ray!')};
    card.append(name,desc,state,b);host.append(card)
   })
  }
