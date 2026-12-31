@@ -4,7 +4,7 @@ const admin=role==='admin';if(admin)document.documentElement.classList.add('admi
 document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="school.css">');
 if(admin)document.body.classList.add('admin');
 const links=[['/','🏠 Home'],['devotion.html','Devotion'],['subjects.html#math','Math'],['subjects.html#reading','Reading'],['subjects.html#writing','Writing'],['subjects.html#life','Life Skills'],['subjects.html#worksheets','Worksheets'],['planner.html#Calendar','Calendar'],['planner.html#Grade book',admin?'Grade book':'Report card'],...(admin?[['planner.html#Planner','Planner']]:[['room.html',"Quill’s Room"]])];
-const top=document.createElement('div');top.className='crestbar';top.innerHTML='<img src="logo.png" alt=""><span><b>Providence Christian Academy</b><small></small></span>';top.querySelector('small').textContent=admin?'ADMINISTRATION OFFICE':'STUDENT PORTAL';
+const top=document.createElement('div');top.className='crestbar';const logo=document.createElement('img');logo.src=admin?'logo-admin.png':'logo-student.png';logo.alt=admin?'PCA Administration':'Providence for Students';top.append(logo);
 const owl=document.createElement('span');owl.className='flyer';owl.textContent='🦉';owl.style.fontSize='1.8rem';owl.setAttribute('aria-hidden','true');top.append(owl);
 const bar=document.createElement('nav');bar.className='tabs';
 links.forEach(([u,t])=>{const a=document.createElement('a');a.href=u;a.textContent=t;bar.append(a)});

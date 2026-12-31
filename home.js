@@ -14,7 +14,7 @@ const CSS=`main:has(.dash){max-width:72rem;padding-top:.5rem}.dash{font-family:"
 .owl{width:8rem;background:#1c487f;border-radius:1rem;padding:.4rem;animation:float 3s ease-in-out infinite;cursor:pointer}.card button{background:#faf5f3;color:#830d4a;border-color:#faf5f3}
 .week{border:4px solid #830d4a;border-radius:.8rem;padding:.6rem;text-align:center;font-weight:900;color:#830d4a;background:#faf5f3}
 .chat{position:fixed;right:1rem;bottom:1rem;width:min(22rem,92vw);background:#fff;border:4px solid #830d4a;border-radius:1rem;padding:.8rem;z-index:40;animation:in .3s}.chat div{max-height:14rem;overflow:auto}
-body.admin{background:#eef1f6}body.admin>header{background:#14213d;box-shadow:none;padding:.6rem}body.admin>header img{height:4.5rem;width:auto}
+body.admin{background:#eef1f6}body.admin>header{background:#14213d;box-shadow:none;padding:.6rem}
 .office{display:grid;grid-template-columns:14rem 1fr;gap:1rem;margin-top:1rem}@media(max-width:46rem){.office{grid-template-columns:1fr}}
 .side{background:#14213d;border-radius:.6rem;padding:.6rem;align-self:start}.side a,.side button{display:block;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;box-shadow:none;color:#fff;text-decoration:none;font:600 1rem system-ui;padding:.5rem .6rem;border-radius:.4rem;cursor:pointer;margin:0}.side a:hover,.side button:hover{background:#2f4470}.side h3{color:#ecb765;font-size:.75rem;letter-spacing:.1em;margin:.8rem .6rem .2rem}
 .panel{background:#fff;border:1px solid #d5dbe6;border-radius:.6rem;padding:1rem;margin-bottom:1rem;font-family:system-ui;animation:in .35s}.panel h2{font:700 1.15rem system-ui;margin:0 0 .5rem;color:#14213d}.stats{display:flex;flex-wrap:wrap;gap:.6rem}.stat{flex:1;min-width:8rem;background:#f3f5f9;border-radius:.5rem;padding:.5rem;text-align:center}.stat b{display:block;font-size:1.5rem;color:#14213d}.panel input{width:100%}
@@ -54,7 +54,9 @@ const LINKS=[...SUBJECTS.map(s=>[s[1],'subjects.html#'+s[0]]),['Daily devotion',
 function Finder({panel,extra}){const [find,setFind]=useState('');const list=[...LINKS,...extra].filter(l=>panel==='menu'||l[0].toLowerCase().includes(find.toLowerCase()));
  return h('div',{className:'card',style:{marginTop:'1rem'}},panel==='search'&&h('input',{autoFocus:true,placeholder:'Search…','aria-label':'Search',value:find,onChange:e=>setFind(e.target.value)}),list.map(([t,u])=>h('a',{key:t,className:'tile',href:u},t)),panel==='menu'&&h('button',{onClick:()=>db.auth.signOut()},'Sign out'))}
 function Home({me}){try{localStorage.setItem('pca-role',me.role)}catch(e){}
- useEffect(()=>{document.body.classList.toggle('admin',me.role==='admin');return()=>document.body.classList.remove('admin')},[me.role]);
+ useEffect(()=>{const admin=me.role==='admin',img=document.querySelector('body>header img'),was=img&&[img.getAttribute('src'),img.alt,img.getAttribute('style')];
+  document.body.classList.toggle('admin',admin);if(img){img.src=admin?'logo-admin.png':'logo-student.png';img.alt=admin?'PCA Administration':'Providence for Students';img.style.cssText=`height:auto;width:min(${admin?'18rem':'28rem'},85vw)`}
+  return()=>{document.body.classList.remove('admin');if(img){img.src=was[0];img.alt=was[1];was[2]?img.setAttribute('style',was[2]):img.removeAttribute('style')}}},[me.role]);
  return h(me.role==='admin'?Office:Student,{me})}
 function Student({me}){const day=new Date().toLocaleDateString('en-CA'),d=useData(me,day,0),[panel,setPanel]=useState(''),[chat,setChat]=useState([]),[earned,setEarned]=useState('');
  useEffect(()=>{db.rpc('pca_claim_lesson_rewards').then(r=>r.data>0&&setEarned(`You earned ${r.data*10} coins for finishing lessons!`));db.rpc('pca_claim_rooms').then(r=>r.data>0&&setEarned('You unlocked a new room for Quill!'))},[]);

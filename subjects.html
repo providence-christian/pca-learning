@@ -178,7 +178,7 @@ function lesson(k,i){const [title,teach,...qs]=S[k].list[i],c=content(k,i),id=id
    if(error){const r=el('button','Try saving again');r.onclick=finish;app.replaceChildren(el('p','Not saved: '+error.message),r);return}
    done[id]=row;rows.push(row);await db.rpc('pca_claim_lesson_rewards')}
   try{localStorage.removeItem(key)}catch(e){}
-  const b=el('button','Keep going');b.onclick=home;const box=el('div',null,'box pop');box.append(el('h2','🎉 Lesson complete!'),el('p',qs.length?`${d.first} of ${qs.length} right on the first try.`:'Great work.'),b);app.replaceChildren(box);window.confetti&&confetti()}
+  const b=el('button','Keep going');b.onclick=home;const box=el('div',null,'box pop');const seal=el('img',null,'seal');seal.src='logo-crest-white.png';seal.alt='Providence Christian Academy';box.append(seal,el('h2','🎉 Lesson complete!'),el('p',qs.length?`${d.first} of ${qs.length} right on the first try.`:'Great work.'),b);app.replaceChildren(box);window.confetti&&confetti()}
  show()}
 async function start(){const {data:{session}}=await db.auth.getSession();if(!session)return location.href='/';uid=session.user.id;
  who=uid;const {data:me}=await db.from('profiles').select('role,status').eq('id',uid).single();if(me?.status!=='approved')return location.href='/';admin=me.role==='admin';
